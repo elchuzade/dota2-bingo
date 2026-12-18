@@ -71,7 +71,7 @@ When someone emails you asking to host, create an invite in Settings and send th
 | `NODE_ENV` | `development` or `production` |
 | `APP_ORIGIN` | Public origin of the site. Requests from any other origin are refused |
 | `BCRYPT_ROUNDS` | Password hashing cost, default 12 |
-| `TRUST_PROXY` | Number of reverse proxies in front of Node (Cloudflare Tunnel: 1) |
+| `TRUST_PROXY` | Number of reverse proxies in front of Node (one proxy such as Caddy: 1) |
 | `HOST_CONTACT_EMAIL` | Shown on the site as the address to write to for a host invite. If empty, the site says to ask the site owner |
 | `LIQUIPEDIA_USER_AGENT` | Identifies this app to Liquipedia. Tournament sync and link autofill are **off** until it is set |
 
@@ -132,36 +132,19 @@ One Node process serves everything: the API, the WebSocket and the built web app
 
 ### AWS + Cloudflare
 
-The intended setup is one small instance (EC2 `t4g.small` or a Lightsail instance is plenty) running Docker, reached through a Cloudflare Tunnel. The instance needs no inbound ports at all, Cloudflare terminates TLS for the domain, and WebSockets work through the tunnel without extra settings.
+The site runs on the shared `apps-server` EC2 instance (Frankfurt) next to the other apps, as one container behind Caddy, which handles HTTPS. That server's setup lives in the `elchuzade/abbox-api` repo under `deploy/aws`: the container is defined in its `docker-compose.yml`, the domain in its `Caddyfile`, and its README has the first-time steps.
 
-1. **Cloudflare**: Zero Trust → Networks → Tunnels → create a tunnel. Add a public hostname for your domain (and `www` if you want it) pointing to `http://app:3000`. Copy the tunnel token.
-2. **Instance**: install Docker, clone this repository, then:
+- **Deploys are automatic.** The server checks `main` of this repo every minute and rebuilds when it changes. A build that fails leaves the running version in place. On start the container applies pending migrations and seeds.
+- **Settings** are in `/opt/apps/env/dota2-bingo.env` on the server (template: `deploy/aws/env/dota2-bingo.env.example` in `abbox-api`). `NODE_ENV`, `PORT`, `APP_ORIGIN` and `TRUST_PROXY` are set in the compose file. The Supabase certificate goes into `DATABASE_CA_CERT` on one line, with line breaks written as `\n`.
+- **Logs:** `docker logs -f --tail 200 apps-dota2-bingo-1`. `GET /healthz` reports whether the server can reach the database.
+- **A new host invite from the server:** `docker exec apps-dota2-bingo-1 node apps/server/dist/invite.js --admin`
+- **Cloudflare:** an `A` record for the domain to the server's Elastic IP and a `www` CNAME, proxied, SSL mode **Full (strict)**, WebSockets on (the default), and no caching of `/api/*` or `/socket.io/*`.
 
-```bash
-cp deploy/app.env.example deploy/app.env
-```
+To run it anywhere else: `docker build -t dota2-bingo .` and start the image with the variables from `.env.example`, behind any proxy that terminates TLS, with `TRUST_PROXY` set to the number of proxies in the chain so rate limits see the real visitor address.
 
-```bash
-cp deploy/tunnel.env.example deploy/tunnel.env
-```
+### Page-view analytics
 
-   Fill both in (`APP_ORIGIN` must be the exact public origin, for example `https://dota2.bingo`), and save the Supabase root certificate as `deploy/supabase-ca.crt`.
-
-3. Start it:
-
-```bash
-docker compose -f deploy/docker-compose.yml up -d --build
-```
-
-4. Create your own account:
-
-```bash
-docker compose -f deploy/docker-compose.yml exec app node apps/server/dist/invite.js --admin
-```
-
-Updating is `git pull` followed by the same `up -d --build` command. `GET /healthz` reports whether the server can reach the database.
-
-In Cloudflare, keep SSL mode on **Full (strict)** or use the tunnel as above, leave **WebSockets** on (the default), and do not cache `/api/*` or `/socket.io/*`. If you would rather not use a tunnel, put an Application Load Balancer or Caddy in front of the container and set `TRUST_PROXY` to the number of proxies in the chain so rate limits see the real visitor address.
+Visits are counted with Cloudflare Web Analytics, which is free, sets no cookies and needs no code here. In the Cloudflare dashboard open **Analytics & Logs → Web Analytics**, add the site and leave automatic setup on: Cloudflare injects its script for a proxied domain, and it follows page changes inside the app. The site's content security policy already allows that script and its reporting endpoint, and nothing else.
 
 ## Security assumptions
 
@@ -172,7 +155,7 @@ In Cloudflare, keep SSL mode on **Full (strict)** or use the tunnel as above, le
 - Cards are generated and scored on the server. A player cannot mark their own squares; only the host's confirmations count.
 - Room changes take a row lock inside a transaction, so a card cannot be reshuffled or created at the instant a match starts, and database triggers reject changes to a finished match.
 - Chat is plain text: no HTML, no clickable links, 250 characters, rate limited, with host mute, ban and delete.
-- The server is meant to sit behind a TLS-terminating proxy (Cloudflare). Rate limits are per address and in memory.
+- The server is meant to sit behind a TLS-terminating proxy (Caddy, behind Cloudflare). Rate limits are per address and in memory.
 
 ## Known limits of this version
 

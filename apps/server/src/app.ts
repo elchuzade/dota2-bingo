@@ -99,12 +99,14 @@ export function createApp(config: Config, pool: pg.Pool, opts: { liquipedia?: Li
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
+        // Cloudflare Web Analytics: cookieless page-view counts. Cloudflare adds the script itself
+        // for a proxied domain; these two entries are what lets it load and report.
+        scriptSrc: ["'self'", 'https://static.cloudflareinsights.com'],
         // Inline styles: React style attributes and the PNG export.
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:', 'blob:'],
         fontSrc: ["'self'", 'data:'],
-        connectSrc: ["'self'", `ws://${host}`, `wss://${host}`],
+        connectSrc: ["'self'", `ws://${host}`, `wss://${host}`, 'https://cloudflareinsights.com'],
         frameAncestors: ["'none'"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
