@@ -5,7 +5,7 @@ const HEADERS = { 'x-dota-bingo': '1' };
 /** Titles of the 25 squares, in order. */
 async function squares(page: Page): Promise<string[]> {
   const labels = await page.getByRole('gridcell').evaluateAll((cells) => cells.map((c) => c.getAttribute('aria-label') ?? ''));
-  return labels.map((l) => l.replace(/, (not )?confirmed.*$/, ''));
+  return labels.map((l) => l.replace(/(, (early|mid|late) game)?, (not )?confirmed.*$/, ''));
 }
 
 async function joinAs(browser: Browser, roomUrl: string, name: string): Promise<Page> {

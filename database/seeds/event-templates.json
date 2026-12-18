@@ -3,6 +3,7 @@
     "title": "First blood before 2:00",
     "description": "The first hero kill of the game happens before the in-game clock reaches 2:00.",
     "category": "combat",
+    "phase": "early",
     "rarity": "common",
     "icon": "swords"
   },
@@ -10,6 +11,7 @@
     "title": "First blood after 5:00",
     "description": "No hero has died when the in-game clock reaches 5:00.",
     "category": "combat",
+    "phase": "early",
     "rarity": "uncommon",
     "icon": "swords"
   },
@@ -17,6 +19,7 @@
     "title": "Double kill",
     "description": "The game announces a double kill for any player.",
     "category": "combat",
+    "phase": null,
     "rarity": "common",
     "icon": "swords"
   },
@@ -24,6 +27,7 @@
     "title": "Triple kill",
     "description": "The game announces a triple kill for any player.",
     "category": "combat",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "swords"
   },
@@ -31,6 +35,7 @@
     "title": "Ultra kill",
     "description": "The game announces an ultra kill for any player.",
     "category": "combat",
+    "phase": null,
     "rarity": "rare",
     "icon": "swords"
   },
@@ -38,6 +43,7 @@
     "title": "Rampage",
     "description": "The game announces a rampage for any player.",
     "category": "combat",
+    "phase": null,
     "rarity": "rare",
     "icon": "swords"
   },
@@ -45,6 +51,7 @@
     "title": "Solo kill in lane",
     "description": "A hero kills an enemy laner with no assists during the first 10 minutes.",
     "category": "combat",
+    "phase": "early",
     "rarity": "common",
     "icon": "swords"
   },
@@ -52,6 +59,7 @@
     "title": "Five-man team wipe",
     "description": "All five heroes of one team are dead at the same time.",
     "category": "combat",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "swords"
   },
@@ -59,6 +67,7 @@
     "title": "Courier killed",
     "description": "Any courier is killed by the enemy team.",
     "category": "combat",
+    "phase": null,
     "rarity": "common",
     "icon": "swords"
   },
@@ -66,6 +75,7 @@
     "title": "Hero dies to a tower",
     "description": "A tower lands the killing blow on a hero.",
     "category": "combat",
+    "phase": null,
     "rarity": "common",
     "icon": "swords"
   },
@@ -73,6 +83,7 @@
     "title": "Hero dies to neutral creeps",
     "description": "A neutral creep lands the killing blow on a hero.",
     "category": "combat",
+    "phase": null,
     "rarity": "rare",
     "icon": "swords"
   },
@@ -80,6 +91,7 @@
     "title": "Godlike streak",
     "description": "The game announces that a player is godlike.",
     "category": "combat",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "swords"
   },
@@ -87,6 +99,7 @@
     "title": "Godlike streak ended",
     "description": "A player on a godlike streak is killed.",
     "category": "combat",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "swords"
   },
@@ -94,6 +107,7 @@
     "title": "Both mid heroes die together",
     "description": "Both mid laners die within five seconds of each other during the first 10 minutes.",
     "category": "combat",
+    "phase": "early",
     "rarity": "rare",
     "icon": "swords"
   },
@@ -101,6 +115,7 @@
     "title": "Kill under the enemy fountain",
     "description": "A hero is killed inside the enemy fountain area.",
     "category": "combat",
+    "phase": null,
     "rarity": "rare",
     "icon": "swords"
   },
@@ -108,6 +123,7 @@
     "title": "Escape with under 100 HP",
     "description": "A hero survives a fight after dropping below 100 health.",
     "category": "combat",
+    "phase": null,
     "rarity": "common",
     "icon": "swords"
   },
@@ -115,6 +131,7 @@
     "title": "Roshan killed before 20:00",
     "description": "Roshan dies before the in-game clock reaches 20:00.",
     "category": "roshan",
+    "phase": "mid",
     "rarity": "common",
     "icon": "shield"
   },
@@ -122,6 +139,7 @@
     "title": "Roshan stolen",
     "description": "The team that started the Roshan attempt loses the last hit to the other team.",
     "category": "roshan",
+    "phase": null,
     "rarity": "rare",
     "icon": "shield"
   },
@@ -129,6 +147,7 @@
     "title": "Aegis snatched",
     "description": "A hero picks up the Aegis after the other team killed Roshan.",
     "category": "roshan",
+    "phase": null,
     "rarity": "rare",
     "icon": "shield"
   },
@@ -136,6 +155,7 @@
     "title": "Aegis expires unused",
     "description": "The Aegis timer runs out without a reincarnation.",
     "category": "roshan",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "shield"
   },
@@ -143,6 +163,7 @@
     "title": "Aegis carrier dies twice",
     "description": "The Aegis holder reincarnates and is killed again in the same fight.",
     "category": "roshan",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "shield"
   },
@@ -150,6 +171,7 @@
     "title": "Solo Roshan kill",
     "description": "A single hero kills Roshan without teammates helping.",
     "category": "roshan",
+    "phase": null,
     "rarity": "rare",
     "icon": "shield"
   },
@@ -157,6 +179,7 @@
     "title": "Roshan fight ends in a wipe",
     "description": "A fight in or around the Roshan pit leaves one team with all five heroes dead.",
     "category": "roshan",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "shield"
   },
@@ -164,6 +187,7 @@
     "title": "Roshan attempt abandoned",
     "description": "A team starts hitting Roshan, then leaves without killing him.",
     "category": "roshan",
+    "phase": null,
     "rarity": "common",
     "icon": "shield"
   },
@@ -171,6 +195,7 @@
     "title": "Third Roshan of the game",
     "description": "Roshan is killed for the third time in the match.",
     "category": "roshan",
+    "phase": "late",
     "rarity": "uncommon",
     "icon": "shield"
   },
@@ -178,6 +203,7 @@
     "title": "Divine Rapier purchased",
     "description": "Any player completes a Divine Rapier.",
     "category": "items",
+    "phase": "late",
     "rarity": "rare",
     "icon": "gem"
   },
@@ -185,6 +211,7 @@
     "title": "Divine Rapier dropped",
     "description": "A Divine Rapier falls to the ground after its holder dies.",
     "category": "items",
+    "phase": "late",
     "rarity": "rare",
     "icon": "gem"
   },
@@ -192,6 +219,7 @@
     "title": "Hand of Midas purchased",
     "description": "Any player completes a Hand of Midas.",
     "category": "items",
+    "phase": null,
     "rarity": "common",
     "icon": "gem"
   },
@@ -199,6 +227,7 @@
     "title": "Gem of True Sight dropped",
     "description": "A hero carrying a Gem dies and drops it.",
     "category": "items",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "gem"
   },
@@ -206,6 +235,7 @@
     "title": "Wasted Black King Bar",
     "description": "A hero activates Black King Bar, then dies while it is active or right after it ends.",
     "category": "items",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "gem"
   },
@@ -213,6 +243,7 @@
     "title": "Refresher Orb purchased",
     "description": "Any player completes a Refresher Orb.",
     "category": "items",
+    "phase": "late",
     "rarity": "uncommon",
     "icon": "gem"
   },
@@ -220,6 +251,7 @@
     "title": "Blink Dagger before 12:00",
     "description": "Any player owns a Blink Dagger before the in-game clock reaches 12:00.",
     "category": "items",
+    "phase": "early",
     "rarity": "common",
     "icon": "gem"
   },
@@ -227,6 +259,7 @@
     "title": "Support finishes a 4,000+ gold item",
     "description": "A position 4 or 5 player completes an item that costs at least 4,000 gold.",
     "category": "items",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "gem"
   },
@@ -234,6 +267,7 @@
     "title": "Rapier holder wins the game",
     "description": "A player holding a Divine Rapier is on the winning team at the end.",
     "category": "items",
+    "phase": "late",
     "rarity": "rare",
     "icon": "gem"
   },
@@ -241,6 +275,7 @@
     "title": "Nobody buys a Black King Bar",
     "description": "The match ends and no player has bought a Black King Bar.",
     "category": "items",
+    "phase": null,
     "rarity": "rare",
     "icon": "gem"
   },
@@ -248,6 +283,7 @@
     "title": "Failed smoke gank",
     "description": "A team uses Smoke of Deceit and the gank ends without a kill.",
     "category": "strategy",
+    "phase": null,
     "rarity": "common",
     "icon": "map"
   },
@@ -255,6 +291,7 @@
     "title": "Successful five-man smoke",
     "description": "All five heroes smoke together and get at least one kill from it.",
     "category": "strategy",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "map"
   },
@@ -262,6 +299,7 @@
     "title": "Tower denied",
     "description": "A team destroys its own tower to deny it.",
     "category": "strategy",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "map"
   },
@@ -269,6 +307,7 @@
     "title": "Mega creeps",
     "description": "All six enemy barracks are destroyed.",
     "category": "strategy",
+    "phase": "late",
     "rarity": "uncommon",
     "icon": "map"
   },
@@ -276,6 +315,7 @@
     "title": "High ground push fails",
     "description": "An attack on the high ground is repelled and the attackers lose at least two heroes.",
     "category": "strategy",
+    "phase": null,
     "rarity": "common",
     "icon": "map"
   },
@@ -283,6 +323,7 @@
     "title": "Three buybacks in one fight",
     "description": "Three or more heroes buy back during the same fight.",
     "category": "strategy",
+    "phase": "late",
     "rarity": "uncommon",
     "icon": "map"
   },
@@ -290,6 +331,7 @@
     "title": "Buyback followed by another death",
     "description": "A hero buys back and dies again within one minute.",
     "category": "strategy",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "map"
   },
@@ -297,6 +339,7 @@
     "title": "Support saves the carry",
     "description": "A support's spell or item clearly prevents the death of their carry.",
     "category": "strategy",
+    "phase": null,
     "rarity": "common",
     "icon": "map"
   },
@@ -304,6 +347,7 @@
     "title": "Comeback from 10k gold down",
     "description": "A team that trailed by at least 10,000 gold takes the gold lead.",
     "category": "strategy",
+    "phase": null,
     "rarity": "rare",
     "icon": "map"
   },
@@ -311,6 +355,7 @@
     "title": "Base race",
     "description": "Both teams attack the enemy base at the same time.",
     "category": "strategy",
+    "phase": "late",
     "rarity": "rare",
     "icon": "map"
   },
@@ -318,6 +363,7 @@
     "title": "Lane swap in the first 5 minutes",
     "description": "Two cores trade lanes before the in-game clock reaches 5:00.",
     "category": "strategy",
+    "phase": "early",
     "rarity": "uncommon",
     "icon": "map"
   },
@@ -325,6 +371,7 @@
     "title": "Enemy camp blocked by a ward",
     "description": "A ward is placed to stop an enemy jungle camp from spawning.",
     "category": "strategy",
+    "phase": null,
     "rarity": "common",
     "icon": "map"
   },
@@ -332,6 +379,7 @@
     "title": "Win from mega creeps",
     "description": "A team whose barracks are all destroyed wins the game.",
     "category": "strategy",
+    "phase": "late",
     "rarity": "rare",
     "icon": "map"
   },
@@ -339,6 +387,7 @@
     "title": "Match under 25 minutes",
     "description": "The Ancient falls or a team concedes before 25:00.",
     "category": "duration",
+    "phase": "mid",
     "rarity": "rare",
     "icon": "hourglass"
   },
@@ -346,6 +395,7 @@
     "title": "Match over 40 minutes",
     "description": "The in-game clock passes 40:00.",
     "category": "duration",
+    "phase": "late",
     "rarity": "common",
     "icon": "hourglass"
   },
@@ -353,6 +403,7 @@
     "title": "Match over 60 minutes",
     "description": "The in-game clock passes 60:00.",
     "category": "duration",
+    "phase": "late",
     "rarity": "uncommon",
     "icon": "hourglass"
   },
@@ -360,6 +411,7 @@
     "title": "Match over 75 minutes",
     "description": "The in-game clock passes 75:00.",
     "category": "duration",
+    "phase": "late",
     "rarity": "rare",
     "icon": "hourglass"
   },
@@ -367,6 +419,7 @@
     "title": "10 kills before 10:00",
     "description": "The two teams have 10 or more kills combined before 10:00.",
     "category": "duration",
+    "phase": "early",
     "rarity": "common",
     "icon": "hourglass"
   },
@@ -374,6 +427,7 @@
     "title": "No tower falls before 12:00",
     "description": "Every tower is still standing when the in-game clock reaches 12:00.",
     "category": "duration",
+    "phase": "early",
     "rarity": "uncommon",
     "icon": "hourglass"
   },
@@ -381,6 +435,7 @@
     "title": "Player gets tipped",
     "description": "Any player tips another player during the match.",
     "category": "community",
+    "phase": null,
     "rarity": "common",
     "icon": "megaphone"
   },
@@ -388,6 +443,7 @@
     "title": "Question mark in all-chat",
     "description": "A player types one or more question marks in all-chat.",
     "category": "community",
+    "phase": null,
     "rarity": "common",
     "icon": "megaphone"
   },
@@ -395,6 +451,7 @@
     "title": "GG called early",
     "description": "A player types GG in all-chat and the game goes on for at least two more minutes.",
     "category": "community",
+    "phase": null,
     "rarity": "rare",
     "icon": "megaphone"
   },
@@ -402,6 +459,7 @@
     "title": "Technical pause",
     "description": "The match is paused for a technical reason.",
     "category": "community",
+    "phase": null,
     "rarity": "common",
     "icon": "megaphone"
   },
@@ -409,6 +467,7 @@
     "title": "Fountain dive",
     "description": "A hero chases an enemy into range of the enemy fountain.",
     "category": "community",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "megaphone"
   },
@@ -416,6 +475,7 @@
     "title": "Caster says \"What just happened?\"",
     "description": "A caster says this or something very close to it.",
     "category": "community",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "megaphone"
   },
@@ -423,6 +483,7 @@
     "title": "Caster predicts the wrong outcome",
     "description": "A caster calls a fight or the game for one team and the opposite happens.",
     "category": "community",
+    "phase": null,
     "rarity": "common",
     "icon": "megaphone"
   },
@@ -430,6 +491,7 @@
     "title": "Caster mixes up two heroes",
     "description": "A caster uses the wrong hero name and corrects it, or gets corrected.",
     "category": "community",
+    "phase": null,
     "rarity": "common",
     "icon": "megaphone"
   },
@@ -437,6 +499,7 @@
     "title": "Caster's voice cracks",
     "description": "A caster's voice cracks during a play.",
     "category": "community",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "megaphone"
   },
@@ -444,6 +507,7 @@
     "title": "The crowd chants a name",
     "description": "The live crowd chants the name of a player or team.",
     "category": "community",
+    "phase": null,
     "rarity": "uncommon",
     "icon": "megaphone"
   },
@@ -451,6 +515,7 @@
     "title": "Player caught smiling on camera",
     "description": "The broadcast shows a player smiling or laughing mid-game.",
     "category": "community",
+    "phase": null,
     "rarity": "common",
     "icon": "megaphone"
   },
@@ -458,6 +523,7 @@
     "title": "Observer misses a kill",
     "description": "A hero dies while the broadcast is showing another part of the map.",
     "category": "community",
+    "phase": null,
     "rarity": "common",
     "icon": "megaphone"
   },
@@ -465,6 +531,7 @@
     "title": "\"This could be game\"",
     "description": "A caster says the game could be ending, and it does not end in that fight.",
     "category": "community",
+    "phase": null,
     "rarity": "common",
     "icon": "megaphone"
   },
@@ -472,6 +539,7 @@
     "title": "Someone mentions The International",
     "description": "A caster or the streamer brings up any edition of The International.",
     "category": "community",
+    "phase": null,
     "rarity": "common",
     "icon": "megaphone"
   }

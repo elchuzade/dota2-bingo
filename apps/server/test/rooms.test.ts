@@ -66,8 +66,32 @@ describe('event pool', () => {
     const [first] = await h.events(host, room);
     const edited = await host.patch<RoomEventDto[]>(`/api/rooms/${room.id}/events/${first!.id}`, { title: 'Renamed event', rarity: 'rare' });
     expect(edited.data.find((e) => e.id === first!.id)).toMatchObject({ title: 'Renamed event', rarity: 'rare', templateId: null });
+    expect(edited.data.find((e) => e.id === first!.id)!.description).toBe(first!.description);
     expect((await host.del<RoomEventDto[]>(`/api/rooms/${room.id}/events/${first!.id}`)).data).toHaveLength(2);
     expect((await host.del(`/api/rooms/${room.id}/events/${first!.id}`)).status).toBe(404);
+  });
+
+  it('carries the game phase from the library and lets the host set it', async () => {
+    const room = await h.room(host, 0);
+    const templates = (await host.get<{ id: string; title: string; phase: string | null }[]>('/api/event-templates')).data;
+    const early = templates.find((t) => t.title === '10 kills before 10:00')!;
+    const anyTime = templates.find((t) => t.title === 'Support saves the carry')!;
+    expect(early.phase).toBe('early');
+    expect(anyTime.phase).toBeNull();
+    const pool = (await host.post<RoomEventDto[]>(`/api/rooms/${room.id}/events`, { templateIds: [early.id, anyTime.id] })).data;
+    expect(pool.find((e) => e.templateId === early.id)!.phase).toBe('early');
+    expect(pool.find((e) => e.templateId === anyTime.id)!.phase).toBeNull();
+
+    const plain = (await host.post<RoomEventDto[]>(`/api/rooms/${room.id}/events`, custom)).data.find((e) => e.title === custom.custom.title)!;
+    expect(plain.phase).toBeNull();
+    const late = await host.post<RoomEventDto[]>(`/api/rooms/${room.id}/events`, { custom: { ...custom.custom, title: 'Throne at 1 HP', phase: 'late' } });
+    expect(late.data.find((e) => e.title === 'Throne at 1 HP')!.phase).toBe('late');
+    expect((await host.post(`/api/rooms/${room.id}/events`, { custom: { ...custom.custom, title: 'Bad phase', phase: 'overtime' } })).status).toBe(400);
+
+    const set = await host.patch<RoomEventDto[]>(`/api/rooms/${room.id}/events/${plain.id}`, { phase: 'mid' });
+    expect(set.data.find((e) => e.id === plain.id)).toMatchObject({ phase: 'mid', title: plain.title });
+    const cleared = await host.patch<RoomEventDto[]>(`/api/rooms/${room.id}/events/${plain.id}`, { phase: null });
+    expect(cleared.data.find((e) => e.id === plain.id)!.phase).toBeNull();
   });
 
   it('caps the pool at 100 events', async () => {

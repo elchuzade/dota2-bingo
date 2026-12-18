@@ -40,10 +40,10 @@ export async function migrate(pool: pg.Pool, log: (line: string) => void = () =>
 export async function seed(pool: pg.Pool): Promise<number> {
   for (const t of templates) {
     await pool.query(
-      `INSERT INTO event_templates (title, description, category, rarity, icon) VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO event_templates (title, description, category, rarity, icon, phase) VALUES ($1, $2, $3, $4, $5, $6)
        ON CONFLICT (title) DO UPDATE SET description = EXCLUDED.description, category = EXCLUDED.category,
-         rarity = EXCLUDED.rarity, icon = EXCLUDED.icon`,
-      [t.title, t.description, t.category, t.rarity, t.icon],
+         rarity = EXCLUDED.rarity, icon = EXCLUDED.icon, phase = EXCLUDED.phase`,
+      [t.title, t.description, t.category, t.rarity, t.icon, t.phase],
     );
   }
   return templates.length;

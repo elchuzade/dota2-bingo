@@ -1,12 +1,12 @@
 import {
-  CATEGORIES, CATEGORY_LABELS, generateLayout, MAX_EVENTS, MIN_EVENTS, RARITIES,
-  type AuditEntryDto, type Category, type EventTemplateDto, type ParticipantRowDto, type Rarity, type RoomDetailDto, type RoomDto, type RoomEventDto,
+  CATEGORIES, CATEGORY_LABELS, generateLayout, MAX_EVENTS, MIN_EVENTS, PHASE_LABELS, PHASES, RARITIES,
+  type AuditEntryDto, type Category, type Phase, type EventTemplateDto, type ParticipantRowDto, type Rarity, type RoomDetailDto, type RoomDto, type RoomEventDto,
 } from '@dota-bingo/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Eye, Pencil, Plus, Search, Trash2, Undo2, UserX, Volume2, VolumeX, Wand2 } from 'lucide-react';
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
-import { BingoCard } from '../components/BingoCard';
+import { BingoCard, CategoryBadge, PhaseBadge } from '../components/BingoCard';
 import { Chat } from '../components/Chat';
 import { Page } from '../components/Layout';
 import { Leaderboard } from '../components/Panels';
@@ -94,8 +94,8 @@ function EditDetails({ room, open, onClose }: { room: RoomDto; open: boolean; on
   );
 }
 
-interface EventDraft { title: string; description: string; category: Category; rarity: Rarity }
-const blankEvent: EventDraft = { title: '', description: '', category: 'combat', rarity: 'common' };
+interface EventDraft { title: string; description: string; category: Category; phase: Phase | null; rarity: Rarity }
+const blankEvent: EventDraft = { title: '', description: '', category: 'combat', phase: null, rarity: 'common' };
 
 function EventForm({ initial, submitLabel, busy, error, onSubmit, onCancel }: {
   initial: EventDraft; submitLabel: string; busy: boolean; error: unknown; onSubmit: (v: EventDraft) => void; onCancel?: () => void;
@@ -121,12 +121,48 @@ function EventForm({ initial, submitLabel, busy, error, onSubmit, onCancel }: {
         {select('Category', 'category', CATEGORIES, (o) => CATEGORY_LABELS[o as Category])}
         {select('Rarity', 'rarity', RARITIES, (o) => o[0]!.toUpperCase() + o.slice(1))}
       </div>
+      <label className="block">
+        <span className="label mb-1.5 block">Game phase</span>
+        <select className="input" value={v.phase ?? ''} onChange={(e) => setV({ ...v, phase: (e.target.value || null) as Phase | null })}>
+          <option value="">Any time (no badge)</option>
+          {PHASES.map((p) => <option key={p} value={p}>{PHASE_LABELS[p]}</option>)}
+        </select>
+        <span className="mt-1 block text-[13px] text-muted">Shown as a badge on the square, so players know when to watch for it.</span>
+      </label>
       <ErrorNote>{!!error && !Object.keys(errors).length && errorMessage(error)}</ErrorNote>
       <div className="flex justify-end gap-2">
         {onCancel && <Button onClick={onCancel}>Cancel</Button>}
         <Button type="submit" variant="primary" busy={busy} disabled={v.title.trim().length < 2}>{submitLabel}</Button>
       </div>
     </form>
+  );
+}
+
+type PhaseFilter = Phase | 'all' | 'none';
+type CategoryFilter = Category | 'all';
+const matchesBadges = (e: { phase: Phase | null; category: Category }, phase: PhaseFilter, category: CategoryFilter) =>
+  (phase === 'all' || (phase === 'none' ? e.phase === null : e.phase === phase)) && (category === 'all' || e.category === category);
+
+/** Two rows of chips, one per kind of badge. A row shows events that match both choices. */
+function BadgeFilters({ phase, category, onPhase, onCategory }: {
+  phase: PhaseFilter; category: CategoryFilter; onPhase: (p: PhaseFilter) => void; onCategory: (c: CategoryFilter) => void;
+}) {
+  const row = <T extends string>(label: string, options: readonly T[], value: T, text: (o: T) => string, pick: (o: T) => void) => (
+    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={label}>
+      <span className="label w-16 shrink-0">{label}</span>
+      {options.map((o) => (
+        <button key={o} type="button" aria-pressed={value === o} onClick={() => pick(o)}
+          className={cx('rounded-sm border px-2 py-0.5 text-[13px]', value === o ? 'border-gold bg-gold/10 text-ink' : 'border-line text-muted hover:text-ink')}>
+          {text(o)}
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <div className="space-y-1.5">
+      {row<PhaseFilter>('Phase', ['all', ...PHASES, 'none'], phase, (o) => (o === 'all' ? 'All' : o === 'none' ? 'Any time' : PHASE_LABELS[o]), onPhase)}
+      {row<CategoryFilter>('Type', ['all', ...CATEGORIES], category, (o) => (o === 'all' ? 'All' : CATEGORY_LABELS[o]), onCategory)}
+    </div>
   );
 }
 
@@ -162,7 +198,8 @@ function DraftStudio({ detail }: { detail: RoomDetailDto }) {
   const { room, events } = detail;
   const qc = useQueryClient();
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState<Category | 'all'>('all');
+  const [category, setCategory] = useState<CategoryFilter>('all');
+  const [phase, setPhase] = useState<PhaseFilter>('all');
   const [dialog, setDialog] = useState<'details' | 'custom' | 'preview' | null>(null);
   const [editing, setEditing] = useState<RoomEventDto | null>(null);
 
@@ -186,7 +223,7 @@ function DraftStudio({ detail }: { detail: RoomDetailDto }) {
 
   const inPool = useMemo(() => new Map(events.map((e) => [e.title.toLowerCase(), e])), [events]);
   const shown = (templates.data ?? []).filter((t) =>
-    (category === 'all' || t.category === category) && (!search || `${t.title} ${t.description}`.toLowerCase().includes(search.toLowerCase())));
+    matchesBadges(t, phase, category) && (!search || `${t.title} ${t.description}`.toLowerCase().includes(search.toLowerCase())));
   const missing = shown.filter((t) => !inPool.has(t.title.toLowerCase()));
   const room_left = MAX_EVENTS - events.length;
 
@@ -236,14 +273,7 @@ function DraftStudio({ detail }: { detail: RoomDetailDto }) {
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" aria-hidden />
             <input className="input pl-9" type="search" aria-label="Search the event library" placeholder="Search events" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
-          <div className="mb-3 flex flex-wrap gap-1.5" role="group" aria-label="Category">
-            {(['all', ...CATEGORIES] as const).map((c) => (
-              <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}
-                className={cx('rounded-sm border px-2 py-0.5 text-[13px]', category === c ? 'border-gold bg-gold/10 text-ink' : 'border-line text-muted hover:text-ink')}>
-                {c === 'all' ? 'All' : CATEGORY_LABELS[c]}
-              </button>
-            ))}
-          </div>
+          <div className="mb-3"><BadgeFilters phase={phase} category={category} onPhase={setPhase} onCategory={setCategory} /></div>
           {templates.isPending ? <Spinner /> : (
             <ul className="panel max-h-[62vh] divide-y divide-line/60 overflow-y-auto">
               {shown.length === 0 && <li className="px-3 py-8 text-center text-muted">No events match.</li>}
@@ -254,7 +284,7 @@ function DraftStudio({ detail }: { detail: RoomDetailDto }) {
                     <div className="min-w-0 flex-1">
                       <p className={cx('font-semibold', existing && 'text-muted')}>{t.title}</p>
                       <p className="text-[13px] text-muted">{t.description}</p>
-                      <div className="mt-0.5 flex gap-3 text-[12px] text-muted"><span>{CATEGORY_LABELS[t.category]}</span><Rarity rarity={t.rarity} /></div>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-muted"><PhaseBadge phase={t.phase} /><CategoryBadge category={t.category} /><Rarity rarity={t.rarity} /></div>
                     </div>
                     {existing
                       ? <Button size="sm" variant="ghost" onClick={() => remove.mutate(existing.id)} aria-label={`Remove ${t.title}`}><Check className="size-3.5 text-[#8fc0a3]" aria-hidden />Added</Button>
@@ -297,7 +327,7 @@ function DraftStudio({ detail }: { detail: RoomDetailDto }) {
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{e.title}{!e.templateId && <span className="ml-2 rounded-sm border border-gold/50 px-1 text-[11px] font-normal text-gold">custom</span>}</p>
                     {e.description && <p className="text-[13px] text-muted">{e.description}</p>}
-                    <div className="mt-0.5 flex gap-3 text-[12px] text-muted"><span>{CATEGORY_LABELS[e.category]}</span><Rarity rarity={e.rarity} /></div>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-muted"><PhaseBadge phase={e.phase} /><CategoryBadge category={e.category} /><Rarity rarity={e.rarity} /></div>
                   </div>
                   <button type="button" aria-label={`Edit ${e.title}`} title="Edit" onClick={() => setEditing(e)} className="rounded p-1.5 text-muted hover:bg-raised hover:text-ink"><Pencil className="size-4" /></button>
                   <button type="button" aria-label={`Remove ${e.title}`} title="Remove" onClick={() => remove.mutate(e.id)} className="rounded p-1.5 text-muted hover:bg-raised hover:text-[#e0968d]"><Trash2 className="size-4" /></button>
@@ -315,7 +345,7 @@ function DraftStudio({ detail }: { detail: RoomDetailDto }) {
       </Dialog>
       <Dialog open={!!editing} onClose={() => { setEditing(null); update.reset(); }} title="Edit event">
         {editing && (
-          <EventForm key={editing.id} initial={{ title: editing.title, description: editing.description ?? '', category: editing.category, rarity: editing.rarity }}
+          <EventForm key={editing.id} initial={{ title: editing.title, description: editing.description ?? '', category: editing.category, phase: editing.phase, rarity: editing.rarity }}
             submitLabel="Save" busy={update.isPending} error={update.error} onSubmit={(v) => update.mutate(v)} onCancel={() => setEditing(null)} />
         )}
       </Dialog>
@@ -456,6 +486,8 @@ function LiveStudio({ live, detail }: { live: Live; detail: RoomDetailDto }) {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'open' | 'confirmed'>('all');
+  const [phase, setPhase] = useState<PhaseFilter>('all');
+  const [category, setCategory] = useState<CategoryFilter>('all');
   const [ending, setEnding] = useState(false);
 
   const verify = useMutation({
@@ -466,7 +498,7 @@ function LiveStudio({ live, detail }: { live: Live; detail: RoomDetailDto }) {
 
   const confirmed = events.filter((e) => e.verifiedAt).length;
   const shown = events
-    .filter((e) => (filter === 'all' || (filter === 'confirmed') === !!e.verifiedAt) && (!search || e.title.toLowerCase().includes(search.toLowerCase())))
+    .filter((e) => (filter === 'all' || (filter === 'confirmed') === !!e.verifiedAt) && matchesBadges(e, phase, category) && (!search || e.title.toLowerCase().includes(search.toLowerCase())))
     .sort((a, b) => a.title.localeCompare(b.title));
 
   return (
@@ -494,6 +526,7 @@ function LiveStudio({ live, detail }: { live: Live; detail: RoomDetailDto }) {
               ))}
             </div>
           </div>
+          <div className="mb-3"><BadgeFilters phase={phase} category={category} onPhase={setPhase} onCategory={setCategory} /></div>
           <ul className="panel divide-y divide-line/60">
             {shown.length === 0 && <li className="px-3 py-8 text-center text-muted">No events match.</li>}
             {shown.map((e) => {
@@ -501,11 +534,8 @@ function LiveStudio({ live, detail }: { live: Live; detail: RoomDetailDto }) {
               return (
                 <li key={e.id} className={cx('flex items-center gap-3 px-3 py-2 transition-colors', e.verifiedAt && 'bg-ok/20')}>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold" title={e.description ?? undefined}>{e.title}</p>
-                    <p className="truncate text-[12px] text-muted">
-                      {CATEGORY_LABELS[e.category]} · on {plural(e.cardCount ?? 0, 'card')}
-                      {e.description && <span className="hidden sm:inline"> · {e.description}</span>}
-                    </p>
+                    <p className="flex items-center gap-2 font-semibold" title={e.description ?? undefined}><span className="truncate">{e.title}</span><PhaseBadge phase={e.phase} /><CategoryBadge category={e.category} /></p>
+                    {e.description && <p className="hidden truncate text-[12px] text-muted sm:block">{e.description}</p>}
                   </div>
                   {e.verifiedAt ? (
                     <>

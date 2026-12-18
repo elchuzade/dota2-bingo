@@ -16,6 +16,16 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   community: 'Community',
 };
 
+/** When in a match an event can happen. Events that can happen at any time have no phase. */
+export const PHASES = ['early', 'mid', 'late'] as const;
+export type Phase = (typeof PHASES)[number];
+
+export const PHASE_LABELS: Record<Phase, string> = {
+  early: 'Early game',
+  mid: 'Mid game',
+  late: 'Late game',
+};
+
 /** One event per square: a card needs 25. */
 export const MIN_EVENTS = 25;
 export const MAX_EVENTS = 100;

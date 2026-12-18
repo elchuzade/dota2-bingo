@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CATEGORIES, CHAT_MAX_LENGTH, MAX_EVENTS, QUICK_REACTIONS, RARITIES, ROOM_STATUSES, STREAM_HOSTS } from './constants';
+import { CATEGORIES, CHAT_MAX_LENGTH, MAX_EVENTS, PHASES, QUICK_REACTIONS, RARITIES, ROOM_STATUSES, STREAM_HOSTS } from './constants';
 
 /** Collapses whitespace and strips control, zero-width and text-direction characters. */
 export const cleanText = (s: string) =>
@@ -88,9 +88,19 @@ export const customEventSchema = z.object({
   title: text(2, 60),
   description: nullableText(300).default(null),
   category: z.enum(CATEGORIES),
+  phase: z.enum(PHASES).nullable().optional(),
   rarity: z.enum(RARITIES),
 });
 export type CustomEventInput = z.input<typeof customEventSchema>;
+
+/** A partial edit: fields that are left out stay as they are. */
+export const updateEventSchema = z.object({
+  title: text(2, 60),
+  description: nullableText(300),
+  category: z.enum(CATEGORIES),
+  phase: z.enum(PHASES).nullable(),
+  rarity: z.enum(RARITIES),
+}).partial();
 
 export const addEventsSchema = z.union([
   z.object({ templateIds: z.array(z.uuid()).min(1).max(MAX_EVENTS) }).strict(),

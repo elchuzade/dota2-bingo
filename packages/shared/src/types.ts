@@ -1,5 +1,5 @@
 import type { CardLayout } from './bingo';
-import type { Category, Rarity, RoomStatus } from './constants';
+import type { Category, Phase, Rarity, RoomStatus } from './constants';
 
 export interface UserDto {
   id: string;
@@ -21,6 +21,7 @@ export interface EventTemplateDto {
   title: string;
   description: string;
   category: Category;
+  phase: Phase | null;
   rarity: Rarity;
   icon: string | null;
 }
@@ -31,6 +32,8 @@ export interface RoomEventDto {
   title: string;
   description: string | null;
   category: Category;
+  /** Early, mid or late game; null when it can happen at any time. */
+  phase: Phase | null;
   rarity: Rarity;
   verifiedAt: string | null;
   /** Player cards holding this event. Host only. */

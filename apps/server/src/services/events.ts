@@ -8,7 +8,7 @@ import { listRoomEvents } from './rooms';
 
 export async function listTemplates(db: Db): Promise<EventTemplateDto[]> {
   const { rows } = await db.query<EventTemplateDto>(
-    'SELECT id, title, description, category, rarity, icon FROM event_templates ORDER BY category, title',
+    'SELECT id, title, description, category, phase, rarity, icon FROM event_templates ORDER BY category, title',
   );
   return rows;
 }
@@ -25,7 +25,7 @@ const duplicateTitle = () => conflict('duplicate_event', 'This room already has 
 
 type AddInput =
   | { templateIds: string[] }
-  | { custom: { title: string; description: string | null; category: string; rarity: string } }
+  | { custom: { title: string; description: string | null; category: string; phase?: string | null | undefined; rarity: string } }
   | { copyFromRoomId: string };
 
 export async function addEvents(ctx: Ctx, roomId: string, userId: string, input: AddInput): Promise<RoomEventDto[]> {
@@ -35,14 +35,14 @@ export async function addEvents(ctx: Ctx, roomId: string, userId: string, input:
       if ('custom' in input) {
         const c = input.custom;
         await client.query(
-          'INSERT INTO room_events (room_id, title, description, category, rarity) VALUES ($1, $2, $3, $4, $5)',
-          [roomId, c.title, c.description, c.category, c.rarity],
+          'INSERT INTO room_events (room_id, title, description, category, rarity, phase) VALUES ($1, $2, $3, $4, $5, $6)',
+          [roomId, c.title, c.description, c.category, c.rarity, c.phase ?? null],
         );
       } else if ('templateIds' in input) {
         // Events already in the pool are skipped, so "add all" is safe to repeat.
         await client.query(
-          `INSERT INTO room_events (room_id, template_id, title, description, category, rarity)
-           SELECT $1, t.id, t.title, t.description, t.category, t.rarity FROM event_templates t
+          `INSERT INTO room_events (room_id, template_id, title, description, category, rarity, phase)
+           SELECT $1, t.id, t.title, t.description, t.category, t.rarity, t.phase FROM event_templates t
            WHERE t.id = ANY($2::uuid[]) ON CONFLICT DO NOTHING`,
           [roomId, input.templateIds],
         );
@@ -51,8 +51,8 @@ export async function addEvents(ctx: Ctx, roomId: string, userId: string, input:
         if (!source.rows[0]) throw notFound('Room not found');
         if (source.rows[0].host_id !== userId) throw forbidden('You can only copy your own rooms');
         await client.query(
-          `INSERT INTO room_events (room_id, template_id, title, description, category, rarity)
-           SELECT $1, template_id, title, description, category, rarity FROM room_events WHERE room_id = $2
+          `INSERT INTO room_events (room_id, template_id, title, description, category, rarity, phase)
+           SELECT $1, template_id, title, description, category, rarity, phase FROM room_events WHERE room_id = $2
            ON CONFLICT DO NOTHING`,
           [roomId, input.copyFromRoomId],
         );
@@ -81,13 +81,13 @@ export async function updateEvent(
   roomId: string,
   userId: string,
   eventId: string,
-  patch: Partial<{ title: string; description: string | null; category: string; rarity: string }>,
+  patch: Partial<{ title: string; description: string | null; category: string; phase: string | null; rarity: string }>,
 ): Promise<RoomEventDto[]> {
   try {
     return await tx(ctx.pool, async (client) => {
       assertDraft(await lockOwnedRoom(client, roomId, userId));
       await findEvent(client, roomId, eventId);
-      const keys = (['title', 'description', 'category', 'rarity'] as const).filter((k) => patch[k] !== undefined);
+      const keys = (['title', 'description', 'category', 'phase', 'rarity'] as const).filter((k) => patch[k] !== undefined);
       if (keys.length) {
         // An edited event no longer matches its library template.
         await client.query(

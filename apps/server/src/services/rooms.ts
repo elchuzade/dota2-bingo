@@ -59,6 +59,7 @@ interface EventRow {
   title: string;
   description: string | null;
   category: RoomEventDto['category'];
+  phase: RoomEventDto['phase'];
   rarity: RoomEventDto['rarity'];
   verified_at: Date | null;
 }
@@ -81,6 +82,7 @@ export async function listRoomEvents(db: Db, roomId: string, withCardCounts = fa
     title: e.title,
     description: e.description,
     category: e.category,
+    phase: e.phase,
     rarity: e.rarity,
     verifiedAt: iso(e.verified_at),
     ...(withCardCounts ? { cardCount: counts.get(e.id) ?? 0 } : {}),
@@ -279,8 +281,8 @@ export async function duplicateRoom(ctx: Ctx, roomId: string, userId: string): P
       tournamentId: source.tournament_id,
     });
     await client.query(
-      `INSERT INTO room_events (room_id, template_id, title, description, category, rarity)
-       SELECT $2, template_id, title, description, category, rarity FROM room_events WHERE room_id = $1`,
+      `INSERT INTO room_events (room_id, template_id, title, description, category, rarity, phase)
+       SELECT $2, template_id, title, description, category, rarity, phase FROM room_events WHERE room_id = $1`,
       [roomId, id],
     );
     return getRoomDto(client, id);

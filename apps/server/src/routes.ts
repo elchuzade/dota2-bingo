@@ -1,6 +1,6 @@
 import {
-  addEventsSchema, changePasswordSchema, chatSchema, createRoomSchema, customEventSchema, importTournamentSchema, inviteSchema,
-  joinSchema, loginSchema, moderateSchema, registerSchema, roomListSchema, updateRoomSchema, type AppConfigDto, type ChatMessageDto,
+  addEventsSchema, changePasswordSchema, chatSchema, createRoomSchema, importTournamentSchema, inviteSchema,
+  joinSchema, loginSchema, moderateSchema, registerSchema, roomListSchema, updateEventSchema, updateRoomSchema, type AppConfigDto, type ChatMessageDto,
 } from '@dota-bingo/shared';
 import { Router, type Request, type RequestHandler } from 'express';
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
@@ -210,7 +210,7 @@ export function createRouter(ctx: Ctx, rt: Realtime, liquipedia: LiquipediaClien
 
   r.patch('/rooms/:id/events/:eventId', async (req, res) => {
     const eventId = uuid(req.params.eventId, 'Event not found');
-    res.json({ data: await hostAction(req, (roomId, user) => events.updateEvent(ctx, roomId, user, eventId, parse(customEventSchema.partial(), req.body))) });
+    res.json({ data: await hostAction(req, (roomId, user) => events.updateEvent(ctx, roomId, user, eventId, parse(updateEventSchema, req.body))) });
   });
 
   r.delete('/rooms/:id/events/:eventId', async (req, res) => {

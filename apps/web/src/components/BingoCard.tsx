@@ -1,10 +1,10 @@
-import { GRID, LINES, type CardLayout, type RoomEventDto } from '@dota-bingo/shared';
+import { CATEGORY_LABELS, GRID, LINES, PHASE_LABELS, type CardLayout, type Category, type Phase, type RoomEventDto } from '@dota-bingo/shared';
 import { Check } from 'lucide-react';
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Logo } from './Layout';
 import { cx } from './ui';
 
-export type EventInfo = Pick<RoomEventDto, 'id' | 'title' | 'description' | 'category' | 'rarity' | 'verifiedAt'>;
+export type EventInfo = Pick<RoomEventDto, 'id' | 'title' | 'description' | 'category' | 'phase' | 'rarity' | 'verifiedAt'>;
 
 interface Props {
   layout: CardLayout;
@@ -22,6 +22,30 @@ interface Props {
 }
 
 const HEADER = ['B', 'I', 'N', 'G', 'O'];
+
+const PHASE_SHORT: Record<Phase, string> = { early: 'Early', mid: 'Mid', late: 'Late' };
+const PHASE_CLASS: Record<Phase, string> = {
+  early: 'border-[#7fb3d9]/60 text-[#a5cdea]',
+  mid: 'border-[#b79ad6]/60 text-[#cdb6e6]',
+  late: 'border-[#d98a7f]/60 text-[#eeaba1]',
+};
+
+const BADGE = 'inline-block shrink-0 rounded-sm border bg-black/30 px-1 font-condensed text-[11px] leading-[1.35] font-semibold tracking-[0.08em] whitespace-nowrap uppercase';
+
+/** Marks an event that belongs to the early, mid or late game. Events for any time show nothing. */
+export function PhaseBadge({ phase, short, className }: { phase: Phase | null; short?: boolean; className?: string }) {
+  if (!phase) return null;
+  return (
+    <span className={cx(BADGE, PHASE_CLASS[phase], className)}>
+      {short ? PHASE_SHORT[phase] : PHASE_LABELS[phase]}
+    </span>
+  );
+}
+
+/** The kind of event (combat, items, …), in the same shape as the phase badge. */
+export function CategoryBadge({ category, className }: { category: Category; className?: string }) {
+  return <span className={cx(BADGE, 'border-line text-muted', className)}>{CATEGORY_LABELS[category]}</span>;
+}
 
 export function BingoCard({ layout, events, lines, fresh, freshLines, onSelect, selectedId, exportSize }: Props) {
   const [focus, setFocus] = useState(0);
@@ -61,7 +85,7 @@ export function BingoCard({ layout, events, lines, fresh, freshLines, onSelect, 
               const done = isFree || !!event?.verifiedAt;
               const gold = gilded.has(i);
               const order = freshGilded.get(i);
-              const status = isFree ? 'Free square' : `${event?.title ?? 'Unknown event'}, ${done ? 'confirmed' : 'not confirmed'}${gold ? ', part of a bingo line' : ''}`;
+              const status = isFree ? 'Free square' : `${event?.title ?? 'Unknown event'}${event?.phase ? `, ${PHASE_LABELS[event.phase].toLowerCase()}` : ''}, ${done ? 'confirmed' : 'not confirmed'}${gold ? ', part of a bingo line' : ''}`;
               return (
                 <button
                   key={i}
@@ -95,7 +119,13 @@ export function BingoCard({ layout, events, lines, fresh, freshLines, onSelect, 
                     </span>
                   ) : (
                     <>
-                      <span className="line-clamp-4 [overflow-wrap:anywhere]">{event?.title ?? '—'}</span>
+                      {event?.phase && (
+                        <span aria-hidden className={cx('absolute top-[0.6cqw] left-[0.6cqw] rounded-[2px] border bg-black/30 px-[0.7cqw] text-[1.9cqw] leading-[1.3] tracking-[0.06em] uppercase', PHASE_CLASS[event.phase])}
+                          style={exportSize ? { top: exportSize * 0.006, left: exportSize * 0.006, padding: `0 ${exportSize * 0.007}px`, fontSize: exportSize * 0.019 } : undefined}>
+                          {PHASE_SHORT[event.phase]}
+                        </span>
+                      )}
+                      <span className={cx('line-clamp-4 [overflow-wrap:anywhere]', event?.phase && 'pt-[2cqw]')} style={exportSize && event?.phase ? { paddingTop: exportSize * 0.02 } : undefined}>{event?.title ?? '—'}</span>
                       {done && <Check className={cx('absolute top-[0.8cqw] right-[0.8cqw] w-[2.6cqw]', gold ? 'text-gold' : 'text-ok-ink/80')} strokeWidth={3} aria-hidden />}
                     </>
                   )}
@@ -118,9 +148,9 @@ export function EventDetail({ event }: { event: EventInfo | null }) {
       {event ? (
         <>
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-            <p className="font-semibold">{event.title}</p>
+            <p className="flex flex-wrap items-center gap-2 font-semibold">{event.title}<PhaseBadge phase={event.phase} /><CategoryBadge category={event.category} /></p>
             <p className="label">
-              {event.category} · <span className={RARITY_CLASS[event.rarity]}>{event.rarity}</span>
+              <span className={RARITY_CLASS[event.rarity]}>{event.rarity}</span>
               {event.verifiedAt && <span className="text-[#9fd0b3]"> · confirmed</span>}
             </p>
           </div>
