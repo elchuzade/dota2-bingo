@@ -3,7 +3,7 @@ import {
   type AuditEntryDto, type Category, type Phase, type EventTemplateDto, type ParticipantRowDto, type Rarity, type RoomDetailDto, type RoomDto, type RoomEventDto,
 } from '@dota-bingo/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Eye, Pencil, Plus, Search, Trash2, Undo2, UserX, Volume2, VolumeX, Wand2 } from 'lucide-react';
+import { Ban, Check, Eye, Pencil, Plus, Search, Trash2, Undo2, UserX, Volume2, VolumeX, Wand2 } from 'lucide-react';
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { BingoCard, CategoryBadge, PhaseBadge } from '../components/BingoCard';
@@ -485,20 +485,26 @@ function LiveStudio({ live, detail }: { live: Live; detail: RoomDetailDto }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<'all' | 'open' | 'confirmed'>('all');
+  const [filter, setFilter] = useState<'all' | 'open' | 'confirmed' | 'failed'>('all');
   const [phase, setPhase] = useState<PhaseFilter>('all');
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [ending, setEnding] = useState(false);
 
   const verify = useMutation({
     mutationFn: (v: { id: string; verified: boolean }) => api.post<{ verifiedAt: string | null }>(`/rooms/${room.id}/events/${v.id}/${v.verified ? 'verify' : 'unverify'}`),
-    onSuccess: (data, v) => qc.setQueryData<RoomDetailDto>(['room', room.id], (d) => d && { ...d, events: d.events.map((e) => (e.id === v.id ? { ...e, verifiedAt: data.verifiedAt } : e)) }),
+    onSuccess: (data, v) => qc.setQueryData<RoomDetailDto>(['room', room.id], (d) => d && { ...d, events: d.events.map((e) => (e.id === v.id ? { ...e, verifiedAt: data.verifiedAt, failedAt: null } : e)) }),
   });
+  const fail = useMutation({
+    mutationFn: (v: { id: string; failed: boolean }) => api.post<{ failedAt: string | null }>(`/rooms/${room.id}/events/${v.id}/${v.failed ? 'fail' : 'unfail'}`),
+    onSuccess: (data, v) => qc.setQueryData<RoomDetailDto>(['room', room.id], (d) => d && { ...d, events: d.events.map((e) => (e.id === v.id ? { ...e, failedAt: data.failedAt } : e)) }),
+  });
+  const stateOf = (e: RoomEventDto) => (e.verifiedAt ? 'confirmed' : e.failedAt ? 'failed' : 'open');
   const finish = useRoomAction(room, 'finish', () => void navigate(`/dashboard/rooms/${room.id}/results`));
 
   const confirmed = events.filter((e) => e.verifiedAt).length;
+  const failedCount = events.filter((e) => stateOf(e) === 'failed').length;
   const shown = events
-    .filter((e) => (filter === 'all' || (filter === 'confirmed') === !!e.verifiedAt) && matchesBadges(e, phase, category) && (!search || e.title.toLowerCase().includes(search.toLowerCase())))
+    .filter((e) => (filter === 'all' || filter === stateOf(e)) && matchesBadges(e, phase, category) && (!search || e.title.toLowerCase().includes(search.toLowerCase())))
     .sort((a, b) => a.title.localeCompare(b.title));
 
   return (
@@ -509,18 +515,18 @@ function LiveStudio({ live, detail }: { live: Live; detail: RoomDetailDto }) {
         <Button variant="danger" onClick={() => setEnding(true)}>End match</Button>
       </StudioHeader>
       {!live.connected && <p role="status" className="mb-3 rounded border border-gold/40 bg-gold/10 px-3 py-2 text-[14px] text-[#e6cf9c]">Connection lost. Reconnecting. Confirmations still go through when you are back online.</p>}
-      <ErrorNote>{(verify.error ?? finish.error) && errorMessage(verify.error ?? finish.error)}</ErrorNote>
+      <ErrorNote>{(verify.error ?? fail.error ?? finish.error) && errorMessage(verify.error ?? fail.error ?? finish.error)}</ErrorNote>
 
       <div className="mt-3 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section aria-labelledby="checklist">
           <div className="mb-3 flex flex-wrap items-center gap-3">
-            <h2 id="checklist" className="text-xl">Events <span className="tabular ml-1 font-sans text-[15px] text-muted">{confirmed} of {events.length} confirmed</span></h2>
+            <h2 id="checklist" className="text-xl">Events <span className="tabular ml-1 font-sans text-[15px] text-muted">{confirmed} of {events.length} confirmed{failedCount > 0 && ` · ${failedCount} failed`}</span></h2>
             <div className="relative ml-auto min-w-48 flex-1 sm:max-w-xs">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" aria-hidden />
               <input className="input h-9 py-1 pl-9" type="search" aria-label="Search events" placeholder="Search events" value={search} autoFocus onChange={(e) => setSearch(e.target.value)} />
             </div>
             <div className="flex rounded border border-line" role="group" aria-label="Filter">
-              {(['all', 'open', 'confirmed'] as const).map((f) => (
+              {(['all', 'open', 'confirmed', 'failed'] as const).map((f) => (
                 <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}
                   className={cx('px-2.5 py-1.5 text-[13px] capitalize first:rounded-l last:rounded-r', filter === f ? 'bg-raised text-ink' : 'text-muted hover:text-ink')}>{f}</button>
               ))}
@@ -531,8 +537,9 @@ function LiveStudio({ live, detail }: { live: Live; detail: RoomDetailDto }) {
             {shown.length === 0 && <li className="px-3 py-8 text-center text-muted">No events match.</li>}
             {shown.map((e) => {
               const busy = verify.isPending && verify.variables?.id === e.id;
+              const failing = fail.isPending && fail.variables?.id === e.id;
               return (
-                <li key={e.id} className={cx('flex items-center gap-3 px-3 py-2 transition-colors', e.verifiedAt && 'bg-ok/20')}>
+                <li key={e.id} className={cx('flex items-center gap-3 px-3 py-2 transition-colors', e.verifiedAt && 'bg-ok/20', stateOf(e) === 'failed' && 'opacity-60')}>
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-2 font-semibold" title={e.description ?? undefined}><span className="truncate">{e.title}</span><PhaseBadge phase={e.phase} /><CategoryBadge category={e.category} /></p>
                     {e.description && <p className="hidden truncate text-[12px] text-muted sm:block">{e.description}</p>}
@@ -542,8 +549,16 @@ function LiveStudio({ live, detail }: { live: Live; detail: RoomDetailDto }) {
                       <span className="tabular flex items-center gap-1 text-[13px] text-[#9fd0b3]"><Check className="size-4" aria-hidden />{clockTime(e.verifiedAt)}</span>
                       <Button size="sm" variant="ghost" busy={busy} onClick={() => verify.mutate({ id: e.id, verified: false })} aria-label={`Undo ${e.title}`}><Undo2 className="size-3.5" aria-hidden />Undo</Button>
                     </>
+                  ) : e.failedAt ? (
+                    <>
+                      <span className="tabular flex items-center gap-1 text-[13px] text-[#e0968d]"><Ban className="size-3.5" aria-hidden />Failed {clockTime(e.failedAt)}</span>
+                      <Button size="sm" variant="ghost" busy={failing} onClick={() => fail.mutate({ id: e.id, failed: false })} aria-label={`Undo failed ${e.title}`}><Undo2 className="size-3.5" aria-hidden />Undo</Button>
+                    </>
                   ) : (
-                    <Button size="sm" variant="primary" busy={busy} onClick={() => verify.mutate({ id: e.id, verified: true })} aria-label={`Confirm ${e.title}`}>Confirm</Button>
+                    <>
+                      <Button size="sm" busy={failing} onClick={() => fail.mutate({ id: e.id, failed: true })} aria-label={`Mark ${e.title} as failed`} title="It did not happen and no longer can">Failed</Button>
+                      <Button size="sm" variant="primary" busy={busy} onClick={() => verify.mutate({ id: e.id, verified: true })} aria-label={`Confirm ${e.title}`}>Confirm</Button>
+                    </>
                   )}
                 </li>
               );
@@ -608,7 +623,7 @@ function Results({ live, detail }: { live: Live; detail: RoomDetailDto }) {
                 <li key={a.id} className="flex items-baseline gap-2.5 px-3 py-1.5">
                   <time className="tabular text-[12px] text-muted" dateTime={a.createdAt}>{clockTime(a.createdAt)}</time>
                   <span className="min-w-0 flex-1">{a.eventTitle}</span>
-                  <span className={a.action === 'verified' ? 'text-[#9fd0b3]' : 'text-[#e0968d]'}>{a.action === 'verified' ? 'confirmed' : 'undone'}</span>
+                  <span className={a.action === 'verified' ? 'text-[#9fd0b3]' : 'text-[#e0968d]'}>{{ verified: 'confirmed', unverified: 'undone', failed: 'failed', unfailed: 'failure undone' }[a.action]}</span>
                 </li>
               ))}
             </ol>

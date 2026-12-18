@@ -30,7 +30,7 @@ function SampleCard() {
     [templates, seed],
   );
   const events = useMemo(
-    () => new Map((templates ?? []).map((t) => [t.id, { ...t, verifiedAt: marked.has(t.id) ? new Date(marked.get(t.id)!).toISOString() : null }])),
+    () => new Map((templates ?? []).map((t) => [t.id, { ...t, failedAt: null, verifiedAt: marked.has(t.id) ? new Date(marked.get(t.id)!).toISOString() : null }])),
     [templates, marked],
   );
   if (!layout) return <div className="aspect-square w-full animate-pulse rounded-md bg-surface" />;

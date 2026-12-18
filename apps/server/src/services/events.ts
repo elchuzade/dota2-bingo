@@ -68,8 +68,8 @@ export async function addEvents(ctx: Ctx, roomId: string, userId: string, input:
 }
 
 async function findEvent(client: pg.PoolClient, roomId: string, eventId: string) {
-  const { rows } = await client.query<{ id: string; title: string; verified_at: Date | null }>(
-    'SELECT id, title, verified_at FROM room_events WHERE id = $1 AND room_id = $2',
+  const { rows } = await client.query<{ id: string; title: string; verified_at: Date | null; failed_at: Date | null }>(
+    'SELECT id, title, verified_at, failed_at FROM room_events WHERE id = $1 AND room_id = $2',
     [eventId, roomId],
   );
   if (!rows[0]) throw notFound('Event not found');
@@ -130,6 +130,44 @@ export interface VerifyResult {
   messages: NewMessage[];
 }
 
+export interface FailResult {
+  changed: boolean;
+  title: string;
+  failedAt: string | null;
+  messages: NewMessage[];
+}
+
+/**
+ * Marks an event as failed (it did not happen and no longer can) or takes that back.
+ * A failed event is simply not confirmed, so no score changes.
+ */
+export async function setEventFailed(ctx: Ctx, roomId: string, userId: string, eventId: string, failed: boolean): Promise<FailResult> {
+  return tx(ctx.pool, async (client) => {
+    const room = await lockOwnedRoom(client, roomId, userId);
+    if (room.status !== 'LIVE') {
+      throw conflict('wrong_state', room.status === 'FINISHED' ? 'This match is finished. Results are final.' : 'Events can be marked once the match is live');
+    }
+    const event = await findEvent(client, roomId, eventId);
+    if (failed && event.verified_at) throw conflict('already_confirmed', 'This event is confirmed. Undo the confirmation first.');
+    if (!!event.failed_at === failed) return { changed: false, title: event.title, failedAt: event.failed_at?.toISOString() ?? null, messages: [] };
+
+    const updated = await client.query<{ failed_at: Date | null }>(
+      `UPDATE room_events SET failed_at = CASE WHEN $2 THEN date_trunc('milliseconds', clock_timestamp()) END WHERE id = $1 RETURNING failed_at`,
+      [eventId, failed],
+    );
+    await client.query('INSERT INTO event_audit_log (room_id, room_event_id, actor_id, action) VALUES ($1, $2, $3, $4)', [
+      roomId, eventId, userId, failed ? 'failed' : 'unfailed',
+    ]);
+    const text = failed ? `${event.title} — failed. It can no longer happen this match.` : `Correction: ${event.title} is still possible.`;
+    return {
+      changed: true,
+      title: event.title,
+      failedAt: updated.rows[0]!.failed_at?.toISOString() ?? null,
+      messages: [await insertMessage(client, roomId, 'system', text)],
+    };
+  });
+}
+
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /**
@@ -151,7 +189,8 @@ export async function setEventVerified(ctx: Ctx, roomId: string, userId: string,
     const updated = await client.query<{ verified_at: Date | null }>(
       `UPDATE room_events
        SET verified_at = CASE WHEN $2 THEN date_trunc('milliseconds', clock_timestamp()) END,
-           verified_by = CASE WHEN $2 THEN $3::uuid END
+           verified_by = CASE WHEN $2 THEN $3::uuid END,
+           failed_at = NULL
        WHERE id = $1 RETURNING verified_at`,
       [eventId, verified, userId],
     );

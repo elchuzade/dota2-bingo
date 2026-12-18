@@ -62,6 +62,7 @@ interface EventRow {
   phase: RoomEventDto['phase'];
   rarity: RoomEventDto['rarity'];
   verified_at: Date | null;
+  failed_at: Date | null;
 }
 
 export async function listRoomEvents(db: Db, roomId: string, withCardCounts = false): Promise<RoomEventDto[]> {
@@ -85,6 +86,7 @@ export async function listRoomEvents(db: Db, roomId: string, withCardCounts = fa
     phase: e.phase,
     rarity: e.rarity,
     verifiedAt: iso(e.verified_at),
+    failedAt: iso(e.failed_at),
     ...(withCardCounts ? { cardCount: counts.get(e.id) ?? 0 } : {}),
   }));
 }

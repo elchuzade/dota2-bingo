@@ -36,6 +36,8 @@ export interface RoomEventDto {
   phase: Phase | null;
   rarity: Rarity;
   verifiedAt: string | null;
+  /** Set when the host marked the event as failed: it did not happen and no longer can. */
+  failedAt: string | null;
   /** Player cards holding this event. Host only. */
   cardCount?: number;
 }
@@ -141,7 +143,7 @@ export interface ParticipantRowDto extends ParticipantDto {
 export interface AuditEntryDto {
   id: string;
   eventTitle: string;
-  action: 'verified' | 'unverified';
+  action: 'verified' | 'unverified' | 'failed' | 'unfailed';
   actor: string;
   createdAt: string;
 }
@@ -184,6 +186,8 @@ export interface ServerToClientEvents {
   'room:finished': (room: RoomDto) => void;
   'event:verified': (e: { eventId: string; title: string; verifiedAt: string; affectedCards: number }) => void;
   'event:unverified': (e: { eventId: string; title: string }) => void;
+  'event:failed': (e: { eventId: string; title: string; failedAt: string }) => void;
+  'event:unfailed': (e: { eventId: string; title: string }) => void;
   'card:updated': (card: CardDto) => void;
   'bingo:achieved': (e: { names: string[]; count: number }) => void;
   'leaderboard:updated': (l: LeaderboardDto) => void;

@@ -85,8 +85,13 @@ export function useRoom(slugOrId: string | undefined) {
       void qc.invalidateQueries({ queryKey: roomKey });
     };
     const setVerified = (eventId: string, verifiedAt: string | null) => {
-      patchDetail((d) => ({ ...d, events: d.events.map((e) => (e.id === eventId ? { ...e, verifiedAt } : e)) }));
+      patchDetail((d) => ({ ...d, events: d.events.map((e) => (e.id === eventId ? { ...e, verifiedAt, failedAt: null } : e)) }));
     };
+    const setFailed = (eventId: string, failedAt: string | null) => {
+      patchDetail((d) => ({ ...d, events: d.events.map((e) => (e.id === eventId ? { ...e, failedAt } : e)) }));
+    };
+    const onFailed = (e: { eventId: string; failedAt: string }) => setFailed(e.eventId, e.failedAt);
+    const onUnfailed = (e: { eventId: string }) => setFailed(e.eventId, null);
     const onVerified = (e: { eventId: string; verifiedAt: string }) => {
       setVerified(e.eventId, e.verifiedAt);
       setFresh((s) => new Set(s).add(e.eventId));
@@ -119,6 +124,8 @@ export function useRoom(slugOrId: string | undefined) {
     socket.on('room:finished', onRoom);
     socket.on('event:verified', onVerified);
     socket.on('event:unverified', onUnverified);
+    socket.on('event:failed', onFailed);
+    socket.on('event:unfailed', onUnfailed);
     socket.on('card:updated', onCard);
     socket.on('leaderboard:updated', onBoard);
     socket.on('participant:joined', onJoined);
@@ -138,6 +145,8 @@ export function useRoom(slugOrId: string | undefined) {
       socket.off('room:finished', onRoom);
       socket.off('event:verified', onVerified);
       socket.off('event:unverified', onUnverified);
+      socket.off('event:failed', onFailed);
+      socket.off('event:unfailed', onUnfailed);
       socket.off('card:updated', onCard);
       socket.off('leaderboard:updated', onBoard);
       socket.off('participant:joined', onJoined);

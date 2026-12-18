@@ -236,6 +236,22 @@ export function createRouter(ctx: Ctx, rt: Realtime, liquipedia: LiquipediaClien
   verification('verify');
   verification('unverify');
 
+  const failure = (path: 'fail' | 'unfail') =>
+    r.post(`/rooms/:id/events/:eventId/${path}`, async (req, res) => {
+      const eventId = uuid(req.params.eventId, 'Event not found');
+      const result = await hostAction(req, async (roomId, user) => {
+        const out = await events.setEventFailed(ctx, roomId, user, eventId, path === 'fail');
+        if (!out.changed) return out;
+        if (out.failedAt) rt.emit(roomId, 'event:failed', { eventId, title: out.title, failedAt: out.failedAt });
+        else rt.emit(roomId, 'event:unfailed', { eventId, title: out.title });
+        sendMessages(roomId, out.messages);
+        return out;
+      });
+      res.json({ data: { eventId, failedAt: result.failedAt, changed: result.changed } });
+    });
+  failure('fail');
+  failure('unfail');
+
   r.get('/rooms/:id/audit', async (req, res) => {
     const roomId = uuid(req.params.id, 'Room not found');
     await assertHost(roomId, userId(req));

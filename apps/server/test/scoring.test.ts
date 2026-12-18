@@ -83,6 +83,49 @@ describe('verification', () => {
   });
 });
 
+describe('failed events', () => {
+  const fail = (roomId: string, eventId: string) => host.post<{ failedAt: string | null; changed: boolean }>(`/api/rooms/${roomId}/events/${eventId}/fail`);
+  const unfail = (roomId: string, eventId: string) => host.post<{ failedAt: string | null; changed: boolean }>(`/api/rooms/${roomId}/events/${eventId}/unfail`);
+  const eventOf = async (roomId: string, eventId: string) =>
+    (await host.get<RoomDetailDto>(`/api/rooms/${roomId}`)).data.events.find((e) => e.id === eventId)!;
+
+  it('marks an event as failed without touching scores, and takes it back', async () => {
+    const { room, players } = await liveRoom(['Fay']);
+    const [first, second] = await h.events(host, room);
+    const marked = await fail(room.id, first!.id);
+    expect(marked.status).toBe(200);
+    expect(marked.data).toMatchObject({ changed: true });
+    expect(marked.data.failedAt).toBeTruthy();
+    expect((await fail(room.id, first!.id)).data.changed).toBe(false);
+    expect((await eventOf(room.id, first!.id))).toMatchObject({ failedAt: marked.data.failedAt, verifiedAt: null });
+    expect((await card(players[0]!.agent, room.id)).score).toBe(0);
+
+    expect((await unfail(room.id, first!.id)).data).toMatchObject({ changed: true, failedAt: null });
+    expect((await eventOf(room.id, first!.id)).failedAt).toBeNull();
+
+    // Confirmed and failed exclude each other.
+    await verify(room.id, second!.id);
+    expect((await fail(room.id, second!.id)).status).toBe(409);
+    await fail(room.id, first!.id);
+    await verify(room.id, first!.id);
+    expect(await eventOf(room.id, first!.id)).toMatchObject({ failedAt: null });
+    expect((await eventOf(room.id, first!.id)).verifiedAt).toBeTruthy();
+
+    const log = (await host.get<AuditEntryDto[]>(`/api/rooms/${room.id}/audit`)).data.map((a) => a.action);
+    expect(log).toEqual(['failed', 'unfailed', 'verified', 'failed', 'verified']);
+  });
+
+  it('is host-only and needs a live match', async () => {
+    const room = await h.lobby(host);
+    const [event] = await h.events(host, room);
+    expect((await fail(room.id, event!.id)).status).toBe(409);
+    await host.post(`/api/rooms/${room.id}/start`);
+    expect((await h.agent().post(`/api/rooms/${room.id}/events/${event!.id}/fail`)).status).toBeGreaterThanOrEqual(401);
+    await host.post(`/api/rooms/${room.id}/finish`);
+    expect((await fail(room.id, event!.id)).status).toBe(409);
+  });
+});
+
 describe('bingo, corrections and ranking', () => {
   it('detects a bingo, announces it, and takes it away again on correction', async () => {
     const { room, players } = await liveRoom(['Winner', 'Other']);
