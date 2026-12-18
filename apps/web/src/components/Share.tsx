@@ -84,7 +84,7 @@ export function ShareBar(props: Props) {
       a.download = `dota2-bingo-${card.publicId}.png`;
       a.click();
     } catch {
-      setError('Could not create the image in this browser. A screenshot works too.');
+      setError('Could not create the image. Take a screenshot instead.');
     } finally {
       setBusy(false);
     }
@@ -99,7 +99,7 @@ export function ShareBar(props: Props) {
           Share on X
         </a>
         <CopyButton text={texts.twitch} label="Copy for Twitch chat" />
-        <CopyButton text={cardUrl(card.publicId)} label="Copy result link" />
+        <CopyButton text={cardUrl(card.publicId)} label="Copy link" />
       </div>
       <ErrorNote>{error}</ErrorNote>
       {/* Rendered off screen at full size; html-to-image reads it from here. */}

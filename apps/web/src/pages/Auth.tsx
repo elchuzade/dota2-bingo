@@ -15,9 +15,8 @@ function BecomeHost() {
     <p className="text-muted">
       Hosting is by invitation.{' '}
       {config?.hostContactEmail
-        ? <>To become a host, write to <a className="link" href={`mailto:${config.hostContactEmail}?subject=${encodeURIComponent('Dota2 Bingo host access')}`}>{config.hostContactEmail}</a> and say where you stream.</>
-        : 'Ask the site owner for an invite link.'}
-      {' '}Players never need an account.
+        ? <>Write to <a className="link" href={`mailto:${config.hostContactEmail}?subject=${encodeURIComponent('Dota2 Bingo host access')}`}>{config.hostContactEmail}</a>.</>
+        : 'Ask the site owner for an invite.'}
     </p>
   );
 }
@@ -62,9 +61,7 @@ export function LoginPage() {
           <Button type="submit" variant="primary" busy={login.isPending} className="w-full">Sign in</Button>
         </form>
         <div className="mt-8 border-t border-line pt-5 text-[14px]">
-          <p className="mb-1 font-semibold">Not a host yet?</p>
           <BecomeHost />
-          <p className="mt-3 text-muted">Here to play? <Link className="link" to="/rooms">Find a live room</Link>.</p>
         </div>
       </div>
     </Page>
@@ -106,9 +103,9 @@ export function RegisterPage() {
   return (
     <Page narrow>
       <div className="mx-auto max-w-sm">
-        <PageHeader title="Create your host account" kicker="You are invited" />
+        <PageHeader title="Create host account" />
         <form onSubmit={submit} className="space-y-4">
-          <Field label="Username" required autoComplete="username" value={form.username} error={errors.username} hint="Shown publicly as the host of your rooms."
+          <Field label="Username" required autoComplete="username" value={form.username} error={errors.username} hint="Public."
             onChange={(e) => setForm({ ...form, username: e.target.value })} />
           <Field label="Email" type="email" required autoComplete="email" value={form.email} error={errors.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           <Field label="Password" type="password" required autoComplete="new-password" minLength={10} maxLength={72} value={form.password} error={errors.password} hint="At least 10 characters."
@@ -132,14 +129,14 @@ function Invites() {
   return (
     <section className="panel p-5">
       <h2 className="text-xl">Host invites</h2>
-      <p className="mt-1 text-[14px] text-muted">Each link creates one host account and expires after 14 days. Send it to the person who asked.</p>
+      <p className="mt-1 text-[14px] text-muted">One account per link. Expires in 14 days.</p>
       <form className="mt-4 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
         <Field className="min-w-48 flex-1" label="Note" placeholder="Who is this for?" maxLength={100} value={note} onChange={(e) => setNote(e.target.value)} />
-        <Button type="submit" variant="primary" busy={create.isPending}>Create invite link</Button>
+        <Button type="submit" variant="primary" busy={create.isPending}>Create invite</Button>
       </form>
       {create.data && (
         <div className="mt-3 rounded border border-gold/50 bg-gold/10 p-3">
-          <p className="text-[13px] text-[#e6cf9c]">Copy this link now. It is shown only once.</p>
+          <p className="text-[13px] text-[#e6cf9c]">Shown only once.</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <code className="min-w-0 flex-1 truncate rounded bg-bg px-2 py-1.5 text-[13px]">{create.data.url}</code>
             <CopyButton size="sm" text={create.data.url} label="Copy" />
@@ -180,7 +177,7 @@ export function SettingsPage() {
       <div className="space-y-6">
         <section className="panel p-5">
           <h2 className="text-xl">Account</h2>
-          <p className="mt-1 text-[14px] text-muted">Signed in as <span className="text-ink">{me.email}</span>. Your public host page is <Link className="link" to={`/host/${me.username}`}>/host/{me.username}</Link>.</p>
+          <p className="mt-1 text-[14px] text-muted"><span className="text-ink">{me.email}</span> · <Link className="link" to={`/host/${me.username}`}>/host/{me.username}</Link></p>
           <form className="mt-4 max-w-sm space-y-4" onSubmit={(e) => { e.preventDefault(); change.mutate(); }}>
             <Field label="Current password" type="password" required autoComplete="current-password" value={form.currentPassword} error={errors.currentPassword}
               onChange={(e) => setForm({ ...form, currentPassword: e.target.value })} />

@@ -26,7 +26,7 @@ export function Leaderboard({ board, meId, showAll }: { board: LeaderboardDto | 
 /** Confirmed events, newest first. Derived from room state, so it survives reloads. */
 export function EventFeed({ events }: { events: RoomEventDto[] }) {
   const confirmed = events.filter((e) => e.verifiedAt).sort((a, b) => b.verifiedAt!.localeCompare(a.verifiedAt!));
-  if (!confirmed.length) return <p className="px-3 py-6 text-center text-[13px] text-muted">Nothing confirmed yet. The host confirms events as they happen.</p>;
+  if (!confirmed.length) return <p className="px-3 py-6 text-center text-[13px] text-muted">Nothing confirmed yet.</p>;
   return (
     <ul className="divide-y divide-line/60">
       {confirmed.map((e) => (
@@ -70,7 +70,7 @@ export function TournamentCard({ t }: { t: TournamentDto }) {
         {t.location && <p className="flex items-center gap-1.5"><MapPin className="size-3.5 shrink-0" aria-hidden /><span className="truncate">{t.location}</span></p>}
       </div>
       <p className={cx('border-t border-line/70 pt-2 text-[13px]', t.liveRoomCount ? 'text-gold' : 'text-muted')}>
-        {t.liveRoomCount ? `${plural(t.liveRoomCount, 'bingo room')} open now` : t.roomCount ? plural(t.roomCount, 'past room') : 'No rooms yet'}
+        {t.liveRoomCount ? `${plural(t.liveRoomCount, 'room')} open` : t.roomCount ? plural(t.roomCount, 'past room') : 'No rooms yet'}
       </p>
     </Link>
   );

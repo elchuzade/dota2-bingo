@@ -34,7 +34,7 @@ function StudioGate({ live, children }: { live: Live; children: (detail: RoomDet
     return (
       <Page narrow>
         <Empty title={live.detail.isError && status !== 404 ? 'The room could not be loaded' : 'This is not one of your rooms'}>
-          <ButtonLink to="/dashboard" className="mt-3">Back to the host studio</ButtonLink>
+          <ButtonLink to="/dashboard" className="mt-3">Host studio</ButtonLink>
         </Empty>
       </Page>
     );
@@ -113,10 +113,10 @@ function EventForm({ initial, submitLabel, busy, error, onSubmit, onCancel }: {
   );
   return (
     <form onSubmit={submit} className="space-y-3">
-      <Field label="Title on the card" required maxLength={60} value={v.title} error={errors['custom.title'] ?? errors.title} placeholder="Pudge misses three hooks in a row"
+      <Field label="Title" required maxLength={60} value={v.title} error={errors['custom.title'] ?? errors.title} placeholder="Pudge misses three hooks in a row"
         onChange={(e) => setV({ ...v, title: e.target.value })} />
-      <Field label="What exactly counts" maxLength={300} value={v.description} error={errors['custom.description'] ?? errors.description} placeholder="Three consecutive Meat Hooks that hit no hero."
-        hint="Players see this when they select the square. You decide when it has happened." onChange={(e) => setV({ ...v, description: e.target.value })} />
+      <Field label="What counts" maxLength={300} value={v.description} error={errors['custom.description'] ?? errors.description} placeholder="Three consecutive Meat Hooks that hit no hero."
+        onChange={(e) => setV({ ...v, description: e.target.value })} />
       <div className="flex gap-3">
         {select('Category', 'category', CATEGORIES, (o) => CATEGORY_LABELS[o as Category])}
         {select('Rarity', 'rarity', RARITIES, (o) => o[0]!.toUpperCase() + o.slice(1))}
@@ -124,10 +124,9 @@ function EventForm({ initial, submitLabel, busy, error, onSubmit, onCancel }: {
       <label className="block">
         <span className="label mb-1.5 block">Game phase</span>
         <select className="input" value={v.phase ?? ''} onChange={(e) => setV({ ...v, phase: (e.target.value || null) as Phase | null })}>
-          <option value="">Any time (no badge)</option>
+          <option value="">Any time</option>
           {PHASES.map((p) => <option key={p} value={p}>{PHASE_LABELS[p]}</option>)}
         </select>
-        <span className="mt-1 block text-[13px] text-muted">Shown as a badge on the square, so players know when to watch for it.</span>
       </label>
       <ErrorNote>{!!error && !Object.keys(errors).length && errorMessage(error)}</ErrorNote>
       <div className="flex justify-end gap-2">
@@ -184,12 +183,9 @@ function SamplePreview({ events, open, onClose }: { events: RoomEventDto[]; open
       {layout ? (
         <div className="space-y-3">
           <div className="p-[9px]"><BingoCard layout={layout} events={map} lines={[]} /></div>
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-[13px] text-muted">Every player gets a different random card from your {events.length} events.</p>
-            <Button size="sm" onClick={() => setSeed((s) => s + 1)}>Another</Button>
-          </div>
+          <div className="flex justify-end"><Button size="sm" onClick={() => setSeed((s) => s + 1)}>Another</Button></div>
         </div>
-      ) : <p className="text-muted">Add at least {MIN_EVENTS} events to preview a card.</p>}
+      ) : <p className="text-muted">Needs {MIN_EVENTS} events.</p>}
     </Dialog>
   );
 }
@@ -253,8 +249,8 @@ function DraftStudio({ detail }: { detail: RoomDetailDto }) {
     <div className="mx-auto max-w-[1200px] px-4 py-5">
       <StudioHeader room={room}>
         <Button onClick={() => setDialog('details')}><Pencil className="size-4" aria-hidden />Match details</Button>
-        <Button onClick={() => setDialog('preview')} disabled={!enough}><Eye className="size-4" aria-hidden />Preview a card</Button>
-        <Button variant="primary" disabled={!enough} busy={open.isPending} onClick={() => open.mutate()}>Open the lobby</Button>
+        <Button onClick={() => setDialog('preview')} disabled={!enough}><Eye className="size-4" aria-hidden />Preview</Button>
+        <Button variant="primary" disabled={!enough} busy={open.isPending} onClick={() => open.mutate()}>Open lobby</Button>
       </StudioHeader>
       <ErrorNote>{error && errorMessage(error)}</ErrorNote>
 
@@ -265,13 +261,13 @@ function DraftStudio({ detail }: { detail: RoomDetailDto }) {
             <div className="flex gap-2">
               <Button size="sm" onClick={quickFill} disabled={events.length >= 30 || add.isPending} title="Adds a balanced mix up to 30 events"><Wand2 className="size-3.5" aria-hidden />Quick fill</Button>
               <Button size="sm" onClick={() => add.mutate({ templateIds: missing.slice(0, room_left).map((t) => t.id) })} disabled={!missing.length || room_left <= 0 || add.isPending}>
-                Add all shown ({Math.min(missing.length, Math.max(room_left, 0))})
+                Add all ({Math.min(missing.length, Math.max(room_left, 0))})
               </Button>
             </div>
           </div>
           <div className="relative mb-2">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" aria-hidden />
-            <input className="input pl-9" type="search" aria-label="Search the event library" placeholder="Search events" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <input className="input pl-9" type="search" aria-label="Search events" placeholder="Search events" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           <div className="mb-3"><BadgeFilters phase={phase} category={category} onPhase={setPhase} onCategory={setCategory} /></div>
           {templates.isPending ? <Spinner /> : (
@@ -299,19 +295,17 @@ function DraftStudio({ detail }: { detail: RoomDetailDto }) {
         <section aria-labelledby="pool">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 id="pool" className="text-xl">
-              Your event pool{' '}
+              Your events{' '}
               <span className={cx('tabular ml-1 font-sans text-[15px]', enough ? 'text-[#9fd0b3]' : 'text-gold')} aria-live="polite">{events.length} / {MAX_EVENTS}</span>
             </h2>
             <Button size="sm" variant="primary" disabled={room_left <= 0} onClick={() => setDialog('custom')}><Plus className="size-3.5" aria-hidden />Custom event</Button>
           </div>
-          <p className={cx('mb-3 rounded border px-3 py-2 text-[14px]', enough ? 'border-line text-muted' : 'border-gold/40 bg-gold/10 text-[#e6cf9c]')}>
-            {enough
-              ? `Ready. Each card draws 25 of these ${events.length} events at random. More events mean more varied cards.`
-              : `Add ${plural(MIN_EVENTS - events.length, 'more event')}: a card needs ${MIN_EVENTS}.`}
-          </p>
+          {!enough && (
+            <p className="mb-3 rounded border border-gold/40 bg-gold/10 px-3 py-2 text-[14px] text-[#e6cf9c]">Add {plural(MIN_EVENTS - events.length, 'more event')}.</p>
+          )}
           {others.length > 0 && events.length < MAX_EVENTS && (
             <label className="mb-3 flex flex-wrap items-center gap-2 text-[14px] text-muted">
-              Copy the pool of a previous room:
+              Copy from:
               <select className="input w-auto min-w-0 flex-1 py-1" value="" onChange={(e) => e.target.value && add.mutate({ copyFromRoomId: e.target.value })}>
                 <option value="">Choose a room…</option>
                 {others.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.eventCount})</option>)}
@@ -319,7 +313,7 @@ function DraftStudio({ detail }: { detail: RoomDetailDto }) {
             </label>
           )}
           {events.length === 0 ? (
-            <Empty title="No events yet"><p>Add events from the library, write your own, or use Quick fill for a ready-made mix.</p></Empty>
+            <Empty title="No events yet" />
           ) : (
             <ul className="panel max-h-[62vh] divide-y divide-line/60 overflow-y-auto">
               {events.map((e) => (
@@ -366,7 +360,7 @@ function Players({ room }: { room: RoomDto }) {
     mutationFn: (v: { id: string; action: 'mute' | 'ban'; value: boolean }) => api.post(`/rooms/${room.id}/participants/${v.id}/${v.action}`, { value: v.value }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['participants', room.id] }),
   });
-  if (!players.data?.length) return <p className="px-3 py-6 text-center text-[13px] text-muted">Nobody has joined yet. Share the link.</p>;
+  if (!players.data?.length) return <p className="px-3 py-6 text-center text-[13px] text-muted">Nobody has joined yet.</p>;
   return (
     <ul className="max-h-[300px] divide-y divide-line/60 overflow-y-auto">
       {players.data.map((p) => (
@@ -399,12 +393,12 @@ function ChatToggle({ room }: { room: RoomDto }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['room', room.id] }),
   });
   return (
-    <button type="button" role="switch" aria-checked={room.chatEnabled} disabled={toggle.isPending} onClick={() => toggle.mutate()}
+    <button type="button" role="switch" aria-label="Player chat" aria-checked={room.chatEnabled} disabled={toggle.isPending} onClick={() => toggle.mutate()}
       className="flex items-center gap-2 font-sans text-[13px] tracking-normal text-muted normal-case hover:text-ink">
       <span className={cx('relative h-4 w-7 rounded-full transition-colors', room.chatEnabled ? 'bg-ok' : 'bg-line')}>
         <span className={cx('absolute top-0.5 size-3 rounded-full bg-ink transition-all', room.chatEnabled ? 'left-3.5' : 'left-0.5')} />
       </span>
-      Player chat {room.chatEnabled ? 'on' : 'off'}
+      {room.chatEnabled ? 'On' : 'Off'}
     </button>
   );
 }
@@ -441,23 +435,23 @@ function LobbyStudio({ live, detail }: { live: Live; detail: RoomDetailDto }) {
       <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           <section className="panel p-4">
-            <h2 className="label mb-2">Invite your viewers</h2>
+            <h2 className="label mb-2">Invite link</h2>
             <div className="flex flex-wrap items-center gap-2">
               <code className="min-w-0 flex-1 truncate rounded bg-bg px-3 py-2 text-[15px]">{url}</code>
-              <CopyButton text={url} label="Copy invitation link" variant="primary" />
-              <ButtonLink to={`/room/${room.slug}`} target="_blank">Open player view</ButtonLink>
+              <CopyButton text={url} label="Copy" variant="primary" />
+              <ButtonLink to={`/room/${room.slug}`} target="_blank">Player view</ButtonLink>
             </div>
             <dl className="mt-4 grid grid-cols-3 divide-x divide-line/70 text-center">
-              {[['Players joined', room.playerCount], ['Cards generated', room.cardCount], ['Events in pool', room.eventCount]].map(([label, value]) => (
+              {[['Players', room.playerCount], ['Cards', room.cardCount], ['Events', room.eventCount]].map(([label, value]) => (
                 <div key={label} className="px-2"><dd className="tabular font-display text-[30px] leading-none text-gold">{value}</dd><dt className="label mt-1.5">{label}</dt></div>
               ))}
             </dl>
             <p className="mt-4 text-[14px] text-muted">
-              Players can join and reshuffle until you press <span className="text-ink">Start match</span>. That locks every card for good; people who arrive later can only watch.
+              <span className="text-ink">Start match</span> locks every card. Latecomers can only watch.
             </p>
           </section>
           <section>
-            <h2 className="label mb-2">Event pool (frozen while the lobby is open)</h2>
+            <h2 className="label mb-2">Events</h2>
             <ul className="panel grid gap-x-6 px-3 py-2 text-[14px] sm:grid-cols-2">
               {events.map((e) => <li key={e.id} className="truncate border-b border-line/40 py-1" title={e.description ?? undefined}>{e.title}</li>)}
             </ul>
@@ -467,11 +461,11 @@ function LobbyStudio({ live, detail }: { live: Live; detail: RoomDetailDto }) {
       </div>
       <Dialog open={confirmBack} onClose={() => setConfirmBack(false)} title="Return to draft?">
         <p className="text-muted">
-          You can then add, edit and remove events. Because cards are drawn from the pool, <span className="text-ink">all {room.cardCount} generated cards will be thrown away</span> and players have to get a new one when you reopen the lobby.
+          <span className="text-ink">All {room.cardCount} cards will be thrown away.</span> Players get new ones when you reopen the lobby.
         </p>
         <div className="mt-5 flex justify-end gap-2">
-          <Button onClick={() => setConfirmBack(false)}>Keep the lobby open</Button>
-          <Button variant="danger" busy={back.isPending} onClick={() => back.mutate(undefined, { onSettled: () => setConfirmBack(false) })}>Reset cards and edit events</Button>
+          <Button onClick={() => setConfirmBack(false)}>Cancel</Button>
+          <Button variant="danger" busy={back.isPending} onClick={() => back.mutate(undefined, { onSettled: () => setConfirmBack(false) })}>Reset cards</Button>
         </div>
       </Dialog>
     </div>
@@ -514,7 +508,7 @@ function LiveStudio({ live, detail }: { live: Live; detail: RoomDetailDto }) {
         <CopyButton text={roomUrl(room.slug)} label="Copy link" />
         <Button variant="danger" onClick={() => setEnding(true)}>End match</Button>
       </StudioHeader>
-      {!live.connected && <p role="status" className="mb-3 rounded border border-gold/40 bg-gold/10 px-3 py-2 text-[14px] text-[#e6cf9c]">Connection lost. Reconnecting. Confirmations still go through when you are back online.</p>}
+      {!live.connected && <p role="status" className="mb-3 rounded border border-gold/40 bg-gold/10 px-3 py-2 text-[14px] text-[#e6cf9c]">Reconnecting…</p>}
       <ErrorNote>{(verify.error ?? fail.error ?? finish.error) && errorMessage(verify.error ?? fail.error ?? finish.error)}</ErrorNote>
 
       <div className="mt-3 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -576,12 +570,11 @@ function LiveStudio({ live, detail }: { live: Live; detail: RoomDetailDto }) {
 
       <Dialog open={ending} onClose={() => setEnding(false)} title="End the match?">
         <p className="text-muted">
-          Final ranks are calculated and saved. After this <span className="text-ink">nothing can be changed</span>: no more confirmations and no corrections.
-          {' '}{confirmed} of {events.length} events are confirmed. Check the list once more before you end it.
+          After this <span className="text-ink">nothing can be changed</span>. {confirmed} of {events.length} events are confirmed.
         </p>
         <div className="mt-5 flex justify-end gap-2">
-          <Button onClick={() => setEnding(false)}>Not yet</Button>
-          <Button variant="danger" busy={finish.isPending} onClick={() => finish.mutate(undefined, { onError: () => setEnding(false) })}>End match and publish results</Button>
+          <Button onClick={() => setEnding(false)}>Cancel</Button>
+          <Button variant="danger" busy={finish.isPending} onClick={() => finish.mutate(undefined, { onError: () => setEnding(false) })}>End and publish</Button>
         </div>
       </Dialog>
     </div>
@@ -597,14 +590,14 @@ function Results({ live, detail }: { live: Live; detail: RoomDetailDto }) {
   const duplicate = useMutation({ mutationFn: () => api.post<RoomDto>(`/rooms/${room.id}/duplicate`), onSuccess: (r) => navigate(`/dashboard/rooms/${r.id}`) });
   const board = live.board.data;
   const stats: [string, number][] = [
-    ['Players', room.playerCount], ['Cards', room.cardCount], ['Players with bingo', board?.bingoPlayers ?? 0], ['Events confirmed', events.filter((e) => e.verifiedAt).length],
+    ['Players', room.playerCount], ['Cards', room.cardCount], ['With bingo', board?.bingoPlayers ?? 0], ['Confirmed', events.filter((e) => e.verifiedAt).length],
   ];
   return (
     <Page>
       <StudioHeader room={room}>
-        <CopyButton text={roomUrl(room.slug)} label="Copy results link" />
+        <CopyButton text={roomUrl(room.slug)} label="Copy link" />
         <ButtonLink to={`/room/${room.slug}`}>Public page</ButtonLink>
-        <Button variant="primary" busy={duplicate.isPending} onClick={() => duplicate.mutate()}>Host the next game</Button>
+        <Button variant="primary" busy={duplicate.isPending} onClick={() => duplicate.mutate()}>Next game</Button>
       </StudioHeader>
       <ErrorNote>{duplicate.isError && errorMessage(duplicate.error)}</ErrorNote>
       <dl className="panel mb-6 grid grid-cols-2 gap-y-4 py-4 text-center sm:grid-cols-4 sm:divide-x sm:divide-line/70">

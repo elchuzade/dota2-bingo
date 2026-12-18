@@ -27,8 +27,7 @@ export function DashboardPage() {
       <ErrorNote>{duplicate.isError && errorMessage(duplicate.error)}</ErrorNote>
       {rooms.isPending ? <Spinner /> : !rooms.data?.length ? (
         <Empty title="No rooms yet">
-          <p>Create a room, pick your events and share the link with your viewers.</p>
-          <ButtonLink to="/dashboard/rooms/new" variant="primary" className="mt-4">Create your first room</ButtonLink>
+          <ButtonLink to="/dashboard/rooms/new" variant="primary">Create your first room</ButtonLink>
         </Empty>
       ) : (
         <ul className="space-y-2">
@@ -37,7 +36,7 @@ export function DashboardPage() {
               <div className="min-w-0 flex-1 basis-56">
                 <Link to={`/dashboard/rooms/${room.id}`} className="block truncate font-semibold hover:text-gold">{room.name}</Link>
                 <p className="truncate text-[13px] text-muted">
-                  {matchTitle(room)}{room.matchNumber > 1 && ` · Game ${room.matchNumber}`} · {plural(room.eventCount, 'event')} · {plural(room.playerCount, 'player')} · created {dateTime(room.createdAt)}
+                  {matchTitle(room)}{room.matchNumber > 1 && ` · Game ${room.matchNumber}`} · {plural(room.eventCount, 'event')} · {plural(room.playerCount, 'player')} · {dateTime(room.createdAt)}
                 </p>
               </div>
               <StatusBadge status={room.status} />
@@ -83,19 +82,19 @@ export function RoomFields({ value, onChange, errors, teams }: { value: RoomForm
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Field className="sm:col-span-2" label="Room name" required maxLength={80} value={value.name} error={errors.name} placeholder="Friday Night Dota"
-        hint="Shown at the top of the room and used in its link." onChange={(e) => set('name', e.target.value)} />
+        onChange={(e) => set('name', e.target.value)} />
       <Field className="sm:col-span-2" label="Tournament name" maxLength={120} value={value.tournamentName} error={errors.tournamentName} onChange={(e) => set('tournamentName', e.target.value)} />
       <Field label="Team A" required maxLength={60} list="team-options" value={value.teamA} error={errors.teamA} onChange={(e) => set('teamA', e.target.value)} />
       <Field label="Team B" required maxLength={60} list="team-options" value={value.teamB} error={errors.teamB} onChange={(e) => set('teamB', e.target.value)} />
       <datalist id="team-options">{teams?.map((t) => <option key={t} value={t} />)}</datalist>
-      <Field label="Match number" required type="number" min={1} max={99} value={value.matchNumber} error={errors.matchNumber} hint="Game 1, 2, 3 of the series."
+      <Field label="Match number" required type="number" min={1} max={99} value={value.matchNumber} error={errors.matchNumber} hint="Game of the series."
         onChange={(e) => set('matchNumber', Number(e.target.value))} />
-      <Field label="Scheduled start" type="datetime-local" value={value.scheduledStartAt} error={errors.scheduledStartAt} hint="In your local time." onChange={(e) => set('scheduledStartAt', e.target.value)} />
+      <Field label="Scheduled start" type="datetime-local" value={value.scheduledStartAt} error={errors.scheduledStartAt} hint="Local time." onChange={(e) => set('scheduledStartAt', e.target.value)} />
       <Field className="sm:col-span-2" label="Stream link" type="url" maxLength={300} value={value.streamUrl} error={errors.streamUrl} placeholder="https://www.twitch.tv/yourchannel"
-        hint="Twitch, YouTube or Kick. Players get a Watch stream button." onChange={(e) => set('streamUrl', e.target.value)} />
+        hint="Twitch, YouTube or Kick." onChange={(e) => set('streamUrl', e.target.value)} />
       <label className="flex items-center gap-2.5 sm:col-span-2">
         <input type="checkbox" className="size-4 accent-[#c6a15b]" checked={value.chatEnabled} onChange={(e) => set('chatEnabled', e.target.checked)} />
-        <span>Enable chat <span className="text-muted">(you can switch it off at any time)</span></span>
+        <span>Chat</span>
       </label>
     </div>
   );
@@ -149,7 +148,7 @@ function NewRoomForm({ tournament, matchKey }: { tournament: TournamentDto | nul
     <form onSubmit={submit} className="space-y-6">
       {tournament && tournament.matches.length > 0 && (
         <fieldset>
-          <legend className="label mb-2">Pick a match to fill in the teams and start time</legend>
+          <legend className="label mb-2">Pick a match</legend>
           <div className="flex flex-wrap gap-2">
             {tournament.matches.slice(0, 16).map((m) => (
               <button type="button" key={m.key} onClick={() => pick(m)} aria-pressed={picked === m.key}
@@ -163,10 +162,7 @@ function NewRoomForm({ tournament, matchKey }: { tournament: TournamentDto | nul
       )}
       <RoomFields value={value} onChange={setValue} errors={{ ...fieldErrors(create.error), ...clientErrors }} teams={tournament?.teams} />
       <ErrorNote>{create.isError && !Object.keys(fieldErrors(create.error)).length && errorMessage(create.error)}</ErrorNote>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" variant="primary" size="lg" busy={create.isPending}>Create room and choose events</Button>
-        <p className="text-[13px] text-muted">The room stays a private draft until you open the lobby.</p>
-      </div>
+      <Button type="submit" variant="primary" size="lg" busy={create.isPending}>Create room</Button>
     </form>
   );
 }
@@ -190,17 +186,17 @@ export function NewRoomPage() {
 
   return (
     <Page narrow>
-      <PageHeader title="New bingo room" kicker="Host studio" />
+      <PageHeader title="New room" />
       <section className="panel mb-6 p-4">
         <form onSubmit={(e) => { e.preventDefault(); lookup.mutate(); }} className="flex flex-wrap items-end gap-2">
-          <Field className="min-w-56 flex-1" label="Fill in from a Liquipedia tournament link" type="text" inputMode="url" value={url} placeholder="https://liquipedia.net/dota2/…"
+          <Field className="min-w-56 flex-1" label="Liquipedia tournament link" type="text" inputMode="url" value={url} placeholder="https://liquipedia.net/dota2/…"
             onChange={(e) => setUrl(e.target.value)} />
           <Button type="submit" busy={lookup.isPending} disabled={!url.trim()}><Search className="size-4" aria-hidden />Look up</Button>
         </form>
         <div className="mt-2 text-[13px] text-muted">
           {lookup.isError ? <ErrorNote>{errorMessage(lookup.error)}</ErrorNote>
-            : tournament.data ? <p>Using <Link className="link" to={`/tournament/${tournament.data.slug}`}>{tournament.data.name}</Link>. Everything below stays editable. <button type="button" className="link" onClick={() => setParams({}, { replace: true })}>Clear</button></p>
-            : <p>Paste a tournament page link to fill in the name, teams, schedule and stream. {config && !config.tournamentSync && 'Lookups of new tournaments are not configured on this server yet; you can fill the form in by hand.'}</p>}
+            : tournament.data ? <p>Using <Link className="link" to={`/tournament/${tournament.data.slug}`}>{tournament.data.name}</Link>. <button type="button" className="link" onClick={() => setParams({}, { replace: true })}>Clear</button></p>
+            : <p>{config && !config.tournamentSync ? 'Lookup is off on this server.' : 'Fills in the name, teams, schedule and stream.'}</p>}
         </div>
       </section>
       {slug && tournament.isPending ? <Spinner label="Loading the tournament" /> : (

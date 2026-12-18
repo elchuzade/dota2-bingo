@@ -158,10 +158,10 @@ export function EventDetail({ event }: { event: EventInfo | null }) {
               {!event.verifiedAt && event.failedAt && <span className="text-[#e0968d]"> · failed</span>}
             </p>
           </div>
-          <p className="mt-0.5 text-[14px] text-muted">{event.description ?? 'The host decides when this has happened.'}</p>
+          {event.description && <p className="mt-0.5 text-[14px] text-muted">{event.description}</p>}
         </>
       ) : (
-        <p className="py-2.5 text-[14px] text-muted">Select a square to see exactly what counts.</p>
+        <p className="py-2.5 text-[14px] text-muted">Select a square for details.</p>
       )}
     </div>
   );

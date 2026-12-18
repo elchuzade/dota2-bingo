@@ -32,7 +32,7 @@ function JoinForm({ detail }: { detail: RoomDetailDto }) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const parsed = joinSchema.safeParse({ displayName: name });
-    if (!parsed.success) return setError('Pick a name with 2 to 24 characters.');
+    if (!parsed.success) return setError('Use 2 to 24 characters.');
     setError(null);
     join.mutate(parsed.data.displayName);
   };
@@ -40,19 +40,15 @@ function JoinForm({ detail }: { detail: RoomDetailDto }) {
   return (
     <form onSubmit={submit} className="panel mx-auto max-w-md space-y-4 p-6">
       <div>
-        <h2 className="text-2xl">{live ? 'The match is under way' : 'Get your card'}</h2>
-        <p className="mt-1 text-muted">
-          {live
-            ? 'Cards are locked for this match. Join as a spectator to chat and follow the leaderboard.'
-            : 'Pick a name and you get a random card of 25 events. No account needed.'}
-        </p>
+        <h2 className="text-2xl">{live ? 'Match in progress' : 'Join the room'}</h2>
+        {live && <p className="mt-1 text-muted">Cards are locked. You can watch and chat.</p>}
       </div>
       <div>
         <label htmlFor="display-name" className="label mb-1.5 block">Display name</label>
         <input id="display-name" className="input" value={name} maxLength={24} autoComplete="nickname" autoFocus onChange={(e) => setName(e.target.value)} placeholder="InvokerMain" />
       </div>
       <ErrorNote>{error}</ErrorNote>
-      <Button type="submit" variant="primary" size="lg" busy={join.isPending} className="w-full">{live ? 'Join as spectator' : 'Join and deal my card'}</Button>
+      <Button type="submit" variant="primary" size="lg" busy={join.isPending} className="w-full">{live ? 'Join as spectator' : 'Get my card'}</Button>
     </form>
   );
 }
@@ -68,14 +64,13 @@ function Stat({ label, value, accent }: { label: string; value: string | number;
 
 function Stats({ card, status }: { card: CardDto; status: string }) {
   const started = status !== 'LOBBY';
-  const away = card.bingoCount === 12 ? 'Full card' : card.distance === 1 ? '1 square' : `${card.distance} squares`;
   return (
     <div className="panel flex divide-x divide-line/70">
       <Stat label="Score" value={card.score} accent />
       <Stat label="Events" value={`${card.eventCount}/${eventTotal(card.layout)}`} />
       <Stat label="Bingos" value={card.bingoCount} accent={card.bingoCount > 0} />
-      <Stat label={status === 'FINISHED' ? 'Final rank' : 'Rank'} value={started ? `#${card.rank}` : '—'} />
-      {status !== 'FINISHED' && <Stat label="Next bingo" value={started ? away : '—'} />}
+      <Stat label="Rank" value={started ? `#${card.rank}` : '—'} />
+      {status !== 'FINISHED' && <Stat label="To bingo" value={started && card.bingoCount < 12 ? card.distance : '—'} />}
     </div>
   );
 }
@@ -114,7 +109,7 @@ export function RoomPage() {
     return (
       <Page narrow>
         <Empty title={missing ? 'This room does not exist' : 'The room could not be loaded'}>
-          <p>{missing ? 'The link may be wrong, or the host has not opened the room yet.' : errorMessage(detail.error)}</p>
+          <p>{missing ? 'Check the link.' : errorMessage(detail.error)}</p>
           <ButtonLink to="/rooms" className="mt-4">Find a live room</ButtonLink>
         </Empty>
       </Page>
@@ -127,12 +122,12 @@ export function RoomPage() {
   const card = mine.data?.card ?? null;
   const selectedLive = selected ? (eventMap.get(selected.id) ?? null) : null;
 
-  const chatBlocked = room.status === 'FINISHED' ? 'Chat closed when the match ended.'
+  const chatBlocked = room.status === 'FINISHED' ? 'Chat closed.'
     : isHost ? null
-    : removed ? 'You were removed from this room.'
-    : !participant ? 'Join the room to chat.'
-    : !room.chatEnabled ? 'The host has turned chat off.'
-    : participant.isMuted ? 'The host has muted you.'
+    : removed ? 'You were removed.'
+    : !participant ? 'Join to chat.'
+    : !room.chatEnabled ? 'Chat is off.'
+    : participant.isMuted ? 'You are muted.'
     : null;
 
   const tabButton = (id: Tab, label: string) => (
@@ -146,7 +141,7 @@ export function RoomPage() {
     <div className="mx-auto max-w-[1400px] px-3 py-4 sm:px-4">
       {!connected && (
         <p role="status" className="mb-3 flex items-center gap-2 rounded border border-gold/40 bg-gold/10 px-3 py-2 text-[14px] text-[#e6cf9c]">
-          <WifiOff className="size-4" aria-hidden />Connection lost. Reconnecting; your card will catch up by itself.
+          <WifiOff className="size-4" aria-hidden />Reconnecting…
         </p>
       )}
 
@@ -165,7 +160,7 @@ export function RoomPage() {
             {room.status === 'LOBBY' && room.scheduledStartAt && ` · starts ${dateTime(room.scheduledStartAt)}`}
           </p>
         </div>
-        <p className="flex items-center gap-1.5 text-[13px] text-muted" title="Players in the room, and people watching right now">
+        <p className="flex items-center gap-1.5 text-[13px] text-muted">
           <Users className="size-4" aria-hidden />
           <span><span className="text-ink">{room.playerCount}</span> {room.playerCount === 1 ? 'player' : 'players'} · <span className="text-ink">{onlineCount}</span> online</span>
         </p>
@@ -175,7 +170,7 @@ export function RoomPage() {
               <ExternalLink className="size-3.5" aria-hidden />Watch stream
             </a>
           )}
-          <CopyButton size="sm" text={roomUrl(room.slug)} label="Copy invite link" />
+          <CopyButton size="sm" text={roomUrl(room.slug)} label="Copy link" />
           {isHost && <ButtonLink size="sm" variant="primary" to={`/dashboard/rooms/${room.id}`}>Host studio</ButtonLink>}
         </div>
       </header>
@@ -184,7 +179,7 @@ export function RoomPage() {
         <section className="order-1 min-w-0 lg:order-2" aria-label="Your bingo card">
           <div className="mx-auto max-w-[600px] space-y-3">
             {removed ? (
-              <Empty title="You were removed from this room"><p>The host removed you. You can still watch the leaderboard.</p></Empty>
+              <Empty title="You were removed from this room" />
             ) : mine.isPending ? (
               <Spinner label="Fetching your card" />
             ) : card ? (
@@ -203,18 +198,18 @@ export function RoomPage() {
                 {room.status === 'LOBBY' && (
                   <div className="flex flex-wrap items-center gap-3">
                     <Button onClick={() => reshuffle.mutate()} busy={reshuffle.isPending}><Shuffle className="size-4" aria-hidden />Reshuffle</Button>
-                    <p className="text-[13px] text-muted">Reshuffle as often as you like. Cards lock when the host starts the match.</p>
+                    <p className="text-[13px] text-muted">Locks when the match starts.</p>
                   </div>
                 )}
                 <ErrorNote>{shuffleError}</ErrorNote>
-                {room.status === 'LIVE' && <p className="text-center text-[13px] text-muted">Your card is locked. Squares fill in when the host confirms an event.</p>}
+                {room.status === 'LIVE' && <p className="text-center text-[13px] text-muted">Your card is locked. The host confirms events.</p>}
                 {room.status === 'FINISHED' && participant && (
                   <div className="panel space-y-3 p-4">
                     <div>
                       <h2 className="text-xl">Final result</h2>
                       <p className="text-muted">
-                        You finished <span className="text-ink">#{card.rank}</span> of {plural(card.totalPlayers, 'player')} with {plural(card.bingoCount, 'bingo')} and {card.score} points.
-                        {' '}<Link className="link" to={`/card/${card.publicId}`}>Public result page</Link>
+                        <span className="text-ink">#{card.rank}</span> of {plural(card.totalPlayers, 'player')} · {plural(card.bingoCount, 'bingo')} · {card.score} points
+                        {' · '}<Link className="link" to={`/card/${card.publicId}`}>Public result page</Link>
                       </p>
                     </div>
                     <ShareBar card={card} room={room} events={detail.data.events} displayName={participant.displayName} />
@@ -223,19 +218,19 @@ export function RoomPage() {
               </>
             ) : participant && room.status === 'LOBBY' ? (
               <Empty title="Your card was reset">
-                <p>The host changed the events, so everyone gets a fresh card.</p>
-                <Button variant="primary" className="mt-4" busy={reshuffle.isPending} onClick={() => reshuffle.mutate()}>Deal me a new card</Button>
+                <p>The host changed the events.</p>
+                <Button variant="primary" className="mt-4" busy={reshuffle.isPending} onClick={() => reshuffle.mutate()}>New card</Button>
                 <div className="mt-3"><ErrorNote>{shuffleError}</ErrorNote></div>
               </Empty>
             ) : participant ? (
               <Empty title={room.status === 'FINISHED' ? 'The match is over' : 'You are spectating'}>
-                <p>{room.status === 'FINISHED' ? 'You joined after the cards were locked.' : 'You joined after the cards were locked. Chat and follow the leaderboard; join earlier next time for a card.'}</p>
+                <p>You joined after cards were locked.</p>
               </Empty>
             ) : room.status === 'FINISHED' ? (
-              <Empty title="This match is over"><p>{plural(board.data?.bingoPlayers ?? 0, 'player')} achieved bingo. The final standings are in the leaderboard.</p></Empty>
+              <Empty title="This match is over"><p>{plural(board.data?.bingoPlayers ?? 0, 'player')} got bingo.</p></Empty>
             ) : isHost ? (
               <Empty title="This is your room">
-                <p>Run the match from the host studio. To play along yourself, join with a display name like everyone else.</p>
+                <p>Join to play along.</p>
                 <div className="mt-4"><JoinForm detail={detail.data} /></div>
               </Empty>
             ) : (
@@ -262,7 +257,7 @@ export function RoomPage() {
             </h2>
             <Leaderboard board={board.data} meId={participant?.id} />
             {card && room.status !== 'LOBBY' && card.rank > 10 && (
-              <p className="border-t border-line bg-gold/10 px-3 py-1.5 text-[13px]">You are <span className="font-semibold text-gold">#{card.rank}</span> with {card.score} points.</p>
+              <p className="border-t border-line bg-gold/10 px-3 py-1.5 text-[13px]">You: <span className="font-semibold text-gold">#{card.rank}</span> · {card.score} pts</p>
             )}
           </section>
         </aside>

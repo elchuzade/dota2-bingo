@@ -65,9 +65,9 @@ export function Layout() {
       </main>
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-4 text-[13px] text-muted">
-          <p>Dota2 Bingo is an unofficial fan project, not affiliated with Valve. Free to play, no prizes.</p>
+          <p>Unofficial fan project, not affiliated with Valve.</p>
           <p>
-            Tournament data from{' '}
+            Data:{' '}
             <a className="link" href="https://liquipedia.net/dota2" target="_blank" rel="noreferrer">Liquipedia</a>, CC BY-SA 3.0.
           </p>
         </div>

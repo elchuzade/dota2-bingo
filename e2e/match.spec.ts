@@ -13,7 +13,7 @@ async function joinAs(browser: Browser, roomUrl: string, name: string): Promise<
   const page = await context.newPage();
   await page.goto(roomUrl);
   await page.getByLabel('Display name').fill(name);
-  await page.getByRole('button', { name: 'Join and deal my card' }).click();
+  await page.getByRole('button', { name: 'Get my card' }).click();
   await expect(page.getByRole('gridcell')).toHaveCount(25);
   return page;
 }
@@ -35,22 +35,22 @@ test('a full match: host sets up, three guests play, results are public', async 
   await host.getByLabel('Tournament name').fill('The Test Invitational');
   await host.getByLabel('Team A').fill('Team Spirit');
   await host.getByLabel('Team B').fill('Team Liquid');
-  await host.getByRole('button', { name: 'Create room and choose events' }).click();
+  await host.getByRole('button', { name: 'Create room' }).click();
   await expect(host.getByRole('heading', { name: 'Event library' })).toBeVisible();
 
   // 3. Standard and custom events.
-  await expect(host.getByRole('button', { name: 'Open the lobby' })).toBeDisabled();
+  await expect(host.getByRole('button', { name: 'Open lobby' })).toBeDisabled();
   await host.getByRole('button', { name: 'Quick fill' }).click();
   await expect(host.getByText('30 / 100')).toBeVisible();
   await host.getByRole('button', { name: 'Custom event' }).click();
-  await host.getByLabel('Title on the card').fill('Crystal Maiden dies before 10:00');
-  await host.getByLabel('What exactly counts').fill('Any death of Crystal Maiden before the clock shows 10:00.');
+  await host.getByLabel('Title', { exact: true }).fill('Crystal Maiden dies before 10:00');
+  await host.getByLabel('What counts').fill('Any death of Crystal Maiden before the clock shows 10:00.');
   await host.getByRole('button', { name: 'Add event' }).click();
   await expect(host.getByText('31 / 100')).toBeVisible();
   await expect(host.getByRole('button', { name: 'Remove Crystal Maiden dies before 10:00' })).toBeVisible();
 
   // 4. Open the lobby.
-  await host.getByRole('button', { name: 'Open the lobby' }).click();
+  await host.getByRole('button', { name: 'Open lobby' }).click();
   await expect(host.getByRole('button', { name: 'Start match' })).toBeVisible();
   const roomUrl = (await host.locator('code').first().textContent())!;
   expect(roomUrl).toMatch(/\/room\/grand-final-watch-party-[a-z0-9]{4}$/);
@@ -136,7 +136,7 @@ test('a full match: host sets up, three guests play, results are public', async 
   // 12. The host ends the match, after a confirmation dialog.
   await host.getByRole('button', { name: 'End match' }).click();
   await expect(host.getByText('nothing can be changed')).toBeVisible();
-  await host.getByRole('button', { name: 'End match and publish results' }).click();
+  await host.getByRole('button', { name: 'End and publish' }).click();
   await expect(host).toHaveURL(/\/results$/);
   await expect(host.getByText('Final standings')).toBeVisible();
   await expect(host.getByText('Confirmation log')).toBeVisible();
@@ -144,7 +144,7 @@ test('a full match: host sets up, three guests play, results are public', async 
 
   // 13. Players get their final results and a public verified page.
   await expect(alice.getByRole('heading', { name: 'Final result' })).toBeVisible();
-  await expect(alice.getByText(/You finished #1 of 3 players with 1 bingo and 150 points/)).toBeVisible();
+  await expect(alice.getByText(/#1 of 3 players · 1 bingo · 150 points/)).toBeVisible();
   await expect(alice.getByRole('button', { name: 'Copy for Twitch chat' })).toBeVisible();
   const share = await alice.getByRole('link', { name: 'Share on X' }).getAttribute('href');
   expect(decodeURIComponent(share!)).toMatch(/I got 1 BINGO watching Team Spirit vs Team Liquid\. Finished #1 out of 3 players\. Dota Bingo: http.*\/card\//);

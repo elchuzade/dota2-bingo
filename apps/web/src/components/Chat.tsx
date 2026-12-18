@@ -119,7 +119,7 @@ export function Chat({ room, messages, blocked, isHost, className }: Props) {
             <form onSubmit={submit} className="flex gap-2">
               <label className="sr-only" htmlFor="chat-input">Message</label>
               <input id="chat-input" className="input h-9 py-1 text-[14px]" value={text} maxLength={CHAT_MAX_LENGTH} autoComplete="off"
-                placeholder={isHost ? 'Announce to the room' : 'Say something'} onChange={(e) => setText(e.target.value)} />
+                placeholder={isHost ? 'Announce' : 'Message'} onChange={(e) => setText(e.target.value)} />
               <button type="submit" disabled={!text.trim() || send.isPending} aria-label="Send" className="flex size-9 shrink-0 items-center justify-center rounded bg-raised text-ink hover:text-gold disabled:opacity-40">
                 <Send className="size-4" aria-hidden />
               </button>

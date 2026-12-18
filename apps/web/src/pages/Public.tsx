@@ -53,20 +53,19 @@ function SampleCard() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-[14px] text-muted">
-          <span className="tabular font-semibold text-gold">{score.score} pts</span> · {plural(score.bingoCount, 'bingo')} · try it: click squares
+          <span className="tabular font-semibold text-gold">{score.score} pts</span> · {plural(score.bingoCount, 'bingo')} · click a square
         </p>
         <Button size="sm" onClick={() => { setSeed((s) => s + 1); setMarked(new Map()); setSelected(null); }}><Shuffle className="size-3.5" aria-hidden />Reshuffle</Button>
       </div>
       <EventDetail event={selected ? (events.get(selected.id) ?? null) : null} />
-      <p className="text-[13px] text-muted">In a real room you cannot mark squares yourself. Only the host confirms events, for everyone at once.</p>
     </div>
   );
 }
 
 const STEPS = [
-  ['Create a room', 'A host picks the match and builds a pool of 25 to 100 events, from the library or their own.'],
-  ['Everyone gets a card', 'Viewers open the link, pick a name and get a random 5 × 5 card. Reshuffle until the match starts.'],
-  ['Watch and win', 'The host confirms events live. Cards fill in for everyone, lines score, and the leaderboard moves.'],
+  ['Create a room', 'The host picks a match and 25 to 100 events.'],
+  ['Get a card', 'Viewers open the link and get a random 5 × 5 card.'],
+  ['Watch and win', 'The host confirms events live. Lines score.'],
 ];
 
 export function LandingPage() {
@@ -79,14 +78,12 @@ export function LandingPage() {
     <div className="mx-auto max-w-[1100px] px-4">
       <section className="grid items-center gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_460px] lg:py-16">
         <div>
-          <p className="label mb-3 text-gold">Interactive watch parties</p>
           <h1 className="text-[40px] leading-[1.08] sm:text-[54px]">Watching Dota just got more interesting.</h1>
           <p className="mt-4 max-w-xl text-[18px] text-muted">Create a bingo card, watch the match and compete with the entire stream.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <ButtonLink to="/dashboard/rooms/new" variant="primary" size="lg">Create a bingo room</ButtonLink>
             <ButtonLink to="/rooms" size="lg">Find a live room</ButtonLink>
           </div>
-          <p className="mt-6 font-display text-[17px] tracking-wide text-ink/80">Create a room. Make your rules. Watch together. Get BINGO.</p>
         </div>
         <SampleCard />
       </section>
@@ -112,17 +109,14 @@ export function LandingPage() {
         {rooms.isPending ? <Spinner /> : active.length ? (
           <div className="space-y-2">{active.map((r) => <RoomRow key={r.id} room={r} />)}</div>
         ) : (
-          <Empty title="No rooms are open right now"><p>Rooms appear here when a host opens a lobby. Pick a tournament below to see who is hosting.</p></Empty>
+          <Empty title="No open rooms" />
         )}
       </section>
 
       {listed.length > 0 && (
         <section className="border-t border-line py-10" aria-labelledby="tournaments">
           <div className="mb-5 flex items-end justify-between gap-4">
-            <div>
-              <h2 id="tournaments" className="text-2xl">Tournaments</h2>
-              <p className="text-[14px] text-muted">Pick one to see every host running a bingo for it.</p>
-            </div>
+            <h2 id="tournaments" className="text-2xl">Tournaments</h2>
             <Link to="/rooms" className="link text-[14px]">All tournaments</Link>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{listed.map((t) => <TournamentCard key={t.id} t={t} />)}</div>
@@ -147,7 +141,7 @@ export function RoomsPage() {
       <section className="mb-10" aria-labelledby="open-rooms">
         <h2 id="open-rooms" className="label mb-3">Open now</h2>
         {rooms.isPending ? <Spinner /> : open.length ? <div className="space-y-2">{open.map((r) => <RoomRow key={r.id} room={r} />)}</div>
-          : <Empty title="No rooms are open right now"><p>Check a tournament below, or ask your favourite streamer to host one.</p></Empty>}
+          : <Empty title="No open rooms" />}
       </section>
       {[['Ongoing tournaments', running], ['Upcoming tournaments', upcoming]].map(([title, list]) => (list as TournamentDto[]).length > 0 && (
         <section key={title as string} className="mb-10">
@@ -182,7 +176,7 @@ export function TournamentPage() {
   return (
     <Page>
       <PageHeader title={tour.name} kicker={tour.tier ?? 'Tournament'}>
-        {me && <ButtonLink variant="primary" to={setup()}>Host a bingo for this</ButtonLink>}
+        {me && <ButtonLink variant="primary" to={setup()}>Host a room</ButtonLink>}
       </PageHeader>
       <div className="mb-8 flex flex-wrap gap-x-6 gap-y-1 text-[14px] text-muted">
         <span className="flex items-center gap-1.5"><CalendarDays className="size-4" aria-hidden />{dateRange(tour.startDate, tour.endDate)}</span>
@@ -194,16 +188,13 @@ export function TournamentPage() {
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section aria-labelledby="hosts">
-          <h2 id="hosts" className="label mb-3">Bingo rooms for this tournament</h2>
+          <h2 id="hosts" className="label mb-3">Rooms</h2>
           {rooms.isPending ? <Spinner /> : list.length ? <div className="space-y-2">{list.map((r) => <RoomRow key={r.id} room={r} />)}</div> : (
-            <Empty title="Nobody is hosting this one yet">
-              <p>{me ? 'Be the first: pick a match on the right and the room is set up for you.' : 'When a host opens a room for this tournament it shows up here.'}</p>
-            </Empty>
+            <Empty title="No rooms yet" />
           )}
           {!me && (
             <p className="mt-4 text-[14px] text-muted">
-              Want to host? Hosting is by invitation.{' '}
-              {config?.hostContactEmail ? <>Write to <a className="link" href={`mailto:${config.hostContactEmail}`}>{config.hostContactEmail}</a>.</> : <Link className="link" to="/register">How to become a host</Link>}
+              {config?.hostContactEmail ? <>To host, write to <a className="link" href={`mailto:${config.hostContactEmail}`}>{config.hostContactEmail}</a>.</> : <Link className="link" to="/register">Become a host</Link>}
             </p>
           )}
         </section>
@@ -217,11 +208,11 @@ export function TournamentPage() {
                   <li key={m.key} className="panel px-3 py-2.5">
                     <p className="font-semibold">{m.teamA} <span className="font-normal text-muted">vs</span> {m.teamB}</p>
                     <p className="text-[13px] text-muted">{dateTime(m.startsAt)}{m.stage && ` · ${m.stage}`}{m.bestOf && ` · Bo${m.bestOf}`}</p>
-                    {me && <Link className="link mt-1 inline-block text-[13px]" to={setup(m.key)}>Set up a room for this match</Link>}
+                    {me && <Link className="link mt-1 inline-block text-[13px]" to={setup(m.key)}>Host this match</Link>}
                   </li>
                 ))}
               </ul>
-            ) : <p className="text-[14px] text-muted">No scheduled matches are listed right now.</p>}
+            ) : <p className="text-[14px] text-muted">None scheduled.</p>}
           </section>
           {tour.teams.length > 0 && (
             <section aria-labelledby="teams">
@@ -245,7 +236,7 @@ export function HostPage() {
     <Page>
       <PageHeader title={username ?? ''} kicker="Host" />
       {rooms.isPending ? <Spinner /> : rooms.data?.length ? <div className="space-y-2">{rooms.data.map((r) => <RoomRow key={r.id} room={r} />)}</div>
-        : <Empty title="No public rooms"><p>This host has no open or finished rooms.</p></Empty>}
+        : <Empty title="No rooms" />}
     </Page>
   );
 }
@@ -294,7 +285,7 @@ export function CardPage() {
             <StatusBadge status={room.status} />
             {final
               ? <span className="flex items-center gap-1.5 font-condensed text-[13px] font-semibold tracking-[0.12em] text-[#9fd0b3] uppercase"><ShieldCheck className="size-4" aria-hidden />Host-verified result</span>
-              : <span className="label">Still in play: this is not final</span>}
+              : <span className="label">Not final</span>}
           </div>
           <h1 className="text-[30px] leading-tight">{displayName}'s card</h1>
           <p className="mt-1 text-muted">
@@ -305,20 +296,17 @@ export function CardPage() {
             {room.finishedAt && `, finished ${dateTime(room.finishedAt)}`}
           </p>
           <dl className="mt-5 max-w-sm">
-            {row('Total score', card.score)}
-            {row('Bingo lines', card.bingoCount)}
-            {row(final ? 'Final rank' : 'Current rank', `#${card.rank} of ${card.totalPlayers}`)}
-            {row('Events on this card confirmed', `${card.eventCount} of ${eventTotal(card.layout)}`)}
-            {row('Events confirmed in the match', `${confirmed} of ${q.data.events.length}`)}
-            {card.corners && row('Four corners bonus', '+50')}
-            {card.fullCard && row('Full card bonus', '+500')}
+            {row('Score', card.score)}
+            {row('Bingos', card.bingoCount)}
+            {row('Rank', `#${card.rank} of ${card.totalPlayers}`)}
+            {row('Card events', `${card.eventCount} of ${eventTotal(card.layout)}`)}
+            {row('Match events', `${confirmed} of ${q.data.events.length}`)}
+            {card.corners && row('Four corners', '+50')}
+            {card.fullCard && row('Full card', '+500')}
           </dl>
           {final && (
             <div className="mt-6"><ShareBar card={card} room={room} events={q.data.events} displayName={displayName} /></div>
           )}
-          <p className="mt-6 text-[13px] text-muted">
-            Scores are calculated on the server from the events the host confirmed. Players cannot mark their own squares.
-          </p>
         </div>
       </div>
     </Page>
