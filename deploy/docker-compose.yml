@@ -1,0 +1,26 @@
+# One small AWS instance (EC2 or Lightsail) running the app behind a Cloudflare Tunnel.
+# No inbound ports are opened: cloudflared dials out to Cloudflare, which serves the domain.
+#
+#   cp deploy/app.env.example deploy/app.env   # then fill it in
+#   docker compose -f deploy/docker-compose.yml up -d --build
+services:
+  app:
+    build: ..
+    restart: unless-stopped
+    env_file: app.env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      TRUST_PROXY: "1"
+    # The Supabase root CA (download it from the Supabase dashboard), read through DATABASE_CA_CERT
+    volumes:
+      - ./supabase-ca.crt:/run/supabase-ca.crt:ro
+    init: true
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    env_file: tunnel.env   # contains TUNNEL_TOKEN=...
+    depends_on:
+      - app

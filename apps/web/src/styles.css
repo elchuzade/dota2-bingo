@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+@import '@fontsource/marcellus/400.css';
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow-condensed/500.css';
+@import '@fontsource/barlow-condensed/600.css';
+
+@theme {
+  --color-bg: #141719;
+  --color-surface: #1d2225;
+  --color-raised: #272d30;
+  --color-line: #343b3e;
+  --color-ink: #e8e5dd;
+  --color-muted: #929b9d;
+  --color-ok: #456b55;
+  --color-ok-ink: #dcebe1;
+  --color-gold: #c6a15b;
+  --color-danger: #b85c52;
+
+  --font-display: 'Marcellus', 'Times New Roman', serif;
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-condensed: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+
+  --animate-confirm: confirm 0.6s ease-out;
+  --animate-gild: gild 0.9s ease-out both;
+  --animate-rise: rise 0.25s ease-out both;
+  --animate-banner: banner 2.8s ease-out both;
+
+  @keyframes confirm {
+    0% { transform: scale(0.94); box-shadow: 0 0 0 0 rgb(125 176 146 / 0.7); }
+    60% { transform: scale(1.02); box-shadow: 0 0 0 6px rgb(125 176 146 / 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(125 176 146 / 0); }
+  }
+  @keyframes gild {
+    0% { box-shadow: inset 0 0 0 2px rgb(198 161 91 / 0), 0 0 0 0 rgb(198 161 91 / 0.6); }
+    40% { box-shadow: inset 0 0 0 2px rgb(198 161 91 / 1), 0 0 0 5px rgb(198 161 91 / 0); }
+    100% { box-shadow: inset 0 0 0 2px rgb(198 161 91 / 1), 0 0 0 0 rgb(198 161 91 / 0); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes banner {
+    0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+    12%, 80% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: translateY(-6px); }
+  }
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  h1, h2, h3 { @apply font-display font-normal tracking-wide; text-wrap: balance; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-gold; }
+  ::selection { background: rgb(198 161 91 / 0.35); }
+  * { scrollbar-color: #343b3e transparent; scrollbar-width: thin; }
+  button:not(:disabled), [role='button'] { cursor: pointer; }
+}
+
+@layer components {
+  .label { @apply font-condensed text-[12px] font-semibold tracking-[0.14em] text-muted uppercase; }
+  .panel { @apply rounded-md border border-line bg-surface; }
+  .input {
+    @apply w-full rounded border border-line bg-bg px-3 py-2 text-ink placeholder:text-muted/60;
+    @apply focus:border-gold focus:outline-none;
+  }
+  .link { @apply text-gold underline decoration-gold/40 underline-offset-4 hover:decoration-gold; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+/* The frame around a card: a hairline double border with a diamond at each corner. */
+.card-frame {
+  position: relative;
+  border: 1px solid var(--color-line);
+  outline: 1px solid var(--color-line);
+  outline-offset: 4px;
+  background: var(--color-surface);
+}
+.card-frame::before,
+.card-frame::after {
+  content: '';
+  position: absolute;
+  left: -9px;
+  right: -9px;
+  height: 7px;
+  pointer-events: none;
+  background:
+    linear-gradient(45deg, transparent 40%, var(--color-gold) 40% 60%, transparent 60%) left / 7px 7px no-repeat,
+    linear-gradient(45deg, transparent 40%, var(--color-gold) 40% 60%, transparent 60%) right / 7px 7px no-repeat;
+}
+.card-frame::before { top: -9px; }
+.card-frame::after { bottom: -9px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

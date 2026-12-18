@@ -1,0 +1,174 @@
+{{DISPLAYTITLE:IESF World Esports Championship 2026}}{{Liquipedia links/IESF2026}}
+{{IESF Navbox}}
+{{IESF2025Tabs|This=1}}
+{{Infobox league
+|series=IESF World Esports Championship
+|name=IESF World Esports Championship 2026
+|tickername=IESF WEC 2026
+|image=IESF World Esports Championship 2026 lightmode.png
+|imagedark=IESF World Esports Championship 2026 darkmode.png
+|icon=IESF 2020 icon allmode.png
+|organizer=IESF
+|type=Offline
+|city=Banten
+|country=Indonesia
+|venue=ICE BSD City
+|venuelink=https://ice-indonesia.com/
+|format=Round-robin group stage<br>Single-elimination playoffs
+|prizepoolusd=100000
+|patch=7.42a
+|sdate=2026-12-16
+|edate=2026-12-20
+|team_number=12
+|liquipediatier=2
+|liquipediatiertype=National
+|website=https://iesf.org
+|facebook=IeSFederation
+|instagram=iesf_official
+|twitch=IESF_DOTA2
+|twitter=iesf_official
+|youtube=channel/UCseCqUUcJueSSEF37456gdw
+|leagueid=20368
+|bracket=https://iesf.org/events/wec-2026
+|rulebook=https://drive.google.com/file/d/1fOEkmPEsvZ5Vj5Tv80balj1QVU3Y333R
+|headtohead=true
+|previous=IESF_World_Championship/2024{{!}}2024
+|next={{BASEPAGENAME}}/{{#expr:{{SUBPAGENAME}}+1}}{{!}}{{#expr:{{SUBPAGENAME}}+1}}
+}}
+
+==Participants==
+{{TeamParticipants|showplayerinfo=true
+|{{Opponent|Indonesia
+|players={{Persons<!--"number" param used instead of role as workaround for visual issue-->
+|{{Person|number=1|Jikroy}}
+|{{Person|number=2|Mikoto|team=Aurora Gaming|trophies=1}}
+|{{Person|number=3|Fbz|team=Xipto Esports}}
+|{{Person|number=4|Jhocam|team=Team Nemesis|trophies=1}}
+|{{Person|number=5|Whitemon|team=1w Team|trophies=1}}
+|{{Person|role=coach|Sundabule|team=Team Nemesis}}
+}}
+|qualification={{Qualification|method=invite|text=Host Nation}}
+}}
+|{{Opponent|Greece
+|players={{Persons
+|{{Person|number=1|Focus|trophies=1}}
+|{{Person|number=2|ThuG|trophies=1}}
+|{{Person|number=3|Skylark|trophies=1}}
+|{{Person|number=4|dEsire|trophies=1}}
+|{{Person|number=5|SsaSpartan|trophies=1}}
+|{{Person|role=coach|ReaLaxXx}}
+}}
+|qualification={{Qualification|method=qual|page=IESF_World_Championship/2024|placement=1|text=WEC 2024 Winners}}
+}}
+|{{Opponent|Egypt
+|players={{Persons
+|{{Person|number=1|flag=eg|forever|id=864821625}}
+|{{Person|number=2|flag=eg|Kemps|id=113846851}}
+|{{Person|number=3|flag=eg|strive|id=180732348}}
+|{{Person|number=4|flag=eg|MeetYourBob|id=86841653}}
+|{{Person|number=5|TheVeryFamous.ar3a|team=R8 Esports}}
+|{{Person|role=coach|flag=eg|Ghost|link=Ghost (Mohamed Atef Abdou Ali Elnawasra)}}
+}}
+|qualification={{Qualification|method=qual|page=IESF_World_Championship/2025/Africa/North|placement=1|text=N. Africa Qualifier}}
+}}
+|{{Opponent|South Africa
+|players={{Persons
+|{{Person|number=1|flag=za|remedy|id=80732946}}
+|{{Person|number=2|flag=za|Soup|id=258410531}}
+|{{Person|number=3|flag=za|Berend_Biceps|id=123523049}}
+|{{Person|number=4|flag=za|Skep|id=120318446}}
+|{{Person|number=5|flag=za|BEE|id=134093992}}
+}}
+|qualification={{Qualification|method=qual|page=IESF_World_Championship/2025/Africa/South|placement=1|text=S. Africa Qualifier}}
+}}
+|{{Opponent|Venezuela
+|players={{Persons
+|{{Person|number=1|flag=ve|shy|id=99622043}}
+|{{Person|number=2|flag=ve|Ryoma|id=100106448}}
+|{{Person|number=3|Raykill}}
+|{{Person|number=4|flag=ve|arrakiz|id=348438868}}
+|{{Person|number=5|flag=ve|ArkaNa|id=101092051}}
+|{{Person|role=coach|flag=ve|Johanny Morales}}
+}}
+|qualification={{Qualification|method=qual|page=IESF_World_Championship/2025/Americas/A|placement=1|text=Americas A Qualifier}}
+}}
+|{{Opponent|Argentina
+|players={{Persons
+|{{Person|number=1|flag=ar|gorca|id=200450157}}
+|{{Person|number=2|flag=ar|Shifu|id=121952627}}
+|{{Person|number=3|Hermit}}
+|{{Person|number=4|flag=ar|runawaY|id=193490297}}
+|{{Person|number=5|flag=ar|Un Gato|id=447471761}}
+|{{Person|role=coach|flag=ar|Worlock}}
+}}
+|qualification={{Qualification|method=qual|page=IESF_World_Championship/2025/Americas/B|placement=1|text=Americas B Qualifier}}
+}}
+|{{Opponent|Kazakhstan
+|players={{Persons
+|{{Person|number=1|flag=kz|Overkill~|id=1062882100}}
+|{{Person|number=2|flag=kz|b4x4zZz|id=999961232}}
+|{{Person|number=3|flag=kz|Shakh|id=325697153}}
+|{{Person|number=4|flag=kz|Kuka11|id=165432797}}
+|{{Person|number=5|flag=kz|HardL|id=935495351}}
+|{{Person|role=coach|flag=kz|August'}}
+}}
+|qualification={{Qualification|method=qual|page=IESF_World_Championship/2025/Asia/Central|placement=1|text=Central Asia Qualifier}}
+}}
+|{{Opponent|Mongolia
+|players={{Persons
+|{{Person|number=1|423|trophies=1}}
+|{{Person|number=2|Sanctity|trophies=1}}
+|{{Person|number=3|11|trophies=1}}
+|{{Person|number=4|NARMAN|team=Team Nemesis}}
+|{{Person|number=5|Se|trophies=1}}
+|{{Person|role=coach|flag=mn|sogeking}}
+}}
+|qualification={{Qualification|method=qual|page=IESF_World_Championship/2025/Asia/SSEA|placement=1|text=SSEA Qualifier}}
+}}
+|{{Opponent|Iran
+|players={{Persons
+|{{Person|number=1|flag=ir|A9|id=880397480}}
+|{{Person|number=2|flag=ir|matson|id=972243573}}
+|{{Person|number=3|flag=ir|KaChal|id=405351356}}
+|{{Person|number=4|flag=ir|Zesky-|id=337926153}}
+|{{Person|number=5|flag=ir|Cold|link=Cold_(Iranian_player)|id=340123379}}
+|{{Person|role=coach|flag=ir|SEYED}}
+}}
+|qualification={{Qualification|method=qual|page=IESF_World_Championship/2025/Asia/West|placement=1|text=West Asia Qualifier}}
+}}
+|{{Opponent|New Zealand
+|players={{Persons
+|{{Person|number=1|flag=nz|Zavier|id=16446200}}
+|{{Person|number=2|flag=nz|SeveM|id=42997039}}
+|{{Person|number=3|flag=nz|RaiN|id=9366120}}
+|{{Person|number=4|flag=nz|MagicNZ|id=113555950}}
+|{{Person|number=5|Fury|link=Fury_(Sam Johnson)}}
+|{{Person|role=coach|flag=nz|Tobz}}
+}}
+|qualification={{Qualification|method=qual|page=IESF_World_Championship/2025/Asia/Oceania|placement=1|text=Oceania Qualifier}}
+}}
+|{{Opponent|North Macedonia
+|players={{Persons
+|{{Person|number=1|flag=mk|zipzap|id=893135754}}
+|{{Person|number=2|Stojkov}}
+|{{Person|number=3|flag=mk|GodKid-|id=289171422}}
+|{{Person|number=4|flag=mk|Kralot Bulo|id=101050596}}
+|{{Person|number=5|flag=mk|H8|id=191502419}}
+|{{Person|role=coach|flag=mk|Blagoja Jovanov}}
+}}
+|qualification={{Qualification|method=qual|page=IESF_World_Championship/2025/Europe|placement=1|text=EEC 2025 Winners}}
+}}
+|{{Opponent|Belarus
+|players={{Persons
+|{{Person|number=1|flag=by|byun|id=1220993352}}
+|{{Person|number=2|young G|team=Nemiga gaming}}
+|{{Person|number=3|flag=by|Miyaoo|id=383361785}}
+|{{Person|number=4|OneJey|team=OG}}
+|{{Person|number=5|kur0patbI4}}
+|{{Person|role=coach|flag=by|FILIP_FILIPSOV}}
+}}
+|qualification={{Qualification|method=qual|page=IESF_World_Championship/2025/Europe|placement=2|text=EEC 2025 Runners-Up}}
+}}
+}}<!--
+|notes={{Notes|{{Notes|{{Player|flag=world|Kano}}.<ref>{{cite web|url=|title=|author=|date=2026-12-00}}</ref>}}}}
+-->
