@@ -6,11 +6,12 @@ import { insertMessage, type NewMessage } from './chat';
 import { lockOwnedRoom, type Ctx, type RoomRow } from './context';
 import { listRoomEvents } from './rooms';
 
-export async function listTemplates(db: Db): Promise<EventTemplateDto[]> {
+/** The standard library. Game phases are for hosts; visitors get them blank. */
+export async function listTemplates(db: Db, forHost = false): Promise<EventTemplateDto[]> {
   const { rows } = await db.query<EventTemplateDto>(
     'SELECT id, title, description, category, phase, rarity, icon FROM event_templates ORDER BY category, title',
   );
-  return rows;
+  return forHost ? rows : rows.map((r) => ({ ...r, phase: null }));
 }
 
 function assertDraft(room: RoomRow) {
@@ -57,7 +58,7 @@ export async function addEvents(ctx: Ctx, roomId: string, userId: string, input:
           [roomId, input.copyFromRoomId],
         );
       }
-      const events = await listRoomEvents(client, roomId);
+      const events = await listRoomEvents(client, roomId, true);
       if (events.length > MAX_EVENTS) throw conflict('too_many_events', `A room can hold at most ${MAX_EVENTS} events`);
       return events;
     });
@@ -95,7 +96,7 @@ export async function updateEvent(
           [eventId, ...keys.map((k) => patch[k])],
         );
       }
-      return listRoomEvents(client, roomId);
+      return listRoomEvents(client, roomId, true);
     });
   } catch (err) {
     if (isUniqueViolation(err, 'room_events_title_key')) throw duplicateTitle();
@@ -108,7 +109,7 @@ export async function deleteEvent(ctx: Ctx, roomId: string, userId: string, even
     assertDraft(await lockOwnedRoom(client, roomId, userId));
     await findEvent(client, roomId, eventId);
     await client.query('DELETE FROM room_events WHERE id = $1', [eventId]);
-    return listRoomEvents(client, roomId);
+    return listRoomEvents(client, roomId, true);
   });
 }
 
@@ -134,12 +135,11 @@ export interface FailResult {
   changed: boolean;
   title: string;
   failedAt: string | null;
-  messages: NewMessage[];
 }
 
 /**
  * Marks an event as failed (it did not happen and no longer can) or takes that back.
- * A failed event is simply not confirmed, so no score changes.
+ * A failed event is simply not confirmed, so no score changes. Only the host sees the mark.
  */
 export async function setEventFailed(ctx: Ctx, roomId: string, userId: string, eventId: string, failed: boolean): Promise<FailResult> {
   return tx(ctx.pool, async (client) => {
@@ -149,7 +149,7 @@ export async function setEventFailed(ctx: Ctx, roomId: string, userId: string, e
     }
     const event = await findEvent(client, roomId, eventId);
     if (failed && event.verified_at) throw conflict('already_confirmed', 'This event is confirmed. Undo the confirmation first.');
-    if (!!event.failed_at === failed) return { changed: false, title: event.title, failedAt: event.failed_at?.toISOString() ?? null, messages: [] };
+    if (!!event.failed_at === failed) return { changed: false, title: event.title, failedAt: event.failed_at?.toISOString() ?? null };
 
     const updated = await client.query<{ failed_at: Date | null }>(
       `UPDATE room_events SET failed_at = CASE WHEN $2 THEN date_trunc('milliseconds', clock_timestamp()) END WHERE id = $1 RETURNING failed_at`,
@@ -158,13 +158,7 @@ export async function setEventFailed(ctx: Ctx, roomId: string, userId: string, e
     await client.query('INSERT INTO event_audit_log (room_id, room_event_id, actor_id, action) VALUES ($1, $2, $3, $4)', [
       roomId, eventId, userId, failed ? 'failed' : 'unfailed',
     ]);
-    const text = failed ? `${event.title} — failed. It can no longer happen this match.` : `Correction: ${event.title} is still possible.`;
-    return {
-      changed: true,
-      title: event.title,
-      failedAt: updated.rows[0]!.failed_at?.toISOString() ?? null,
-      messages: [await insertMessage(client, roomId, 'system', text)],
-    };
+    return { changed: true, title: event.title, failedAt: updated.rows[0]!.failed_at?.toISOString() ?? null };
   });
 }
 

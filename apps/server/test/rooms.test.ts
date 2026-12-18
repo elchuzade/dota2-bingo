@@ -82,6 +82,11 @@ describe('event pool', () => {
     expect(pool.find((e) => e.templateId === early.id)!.phase).toBe('early');
     expect(pool.find((e) => e.templateId === anyTime.id)!.phase).toBeNull();
 
+    // Phases are the host's notes: visitors get the library and the room without them.
+    const publicTemplates = (await h.agent().get<{ phase: string | null }[]>('/api/event-templates')).data;
+    expect(publicTemplates).toHaveLength(templates.length);
+    expect(publicTemplates.every((t) => t.phase === null)).toBe(true);
+
     const plain = (await host.post<RoomEventDto[]>(`/api/rooms/${room.id}/events`, custom)).data.find((e) => e.title === custom.custom.title)!;
     expect(plain.phase).toBeNull();
     const late = await host.post<RoomEventDto[]>(`/api/rooms/${room.id}/events`, { custom: { ...custom.custom, title: 'Throne at 1 HP', phase: 'late' } });

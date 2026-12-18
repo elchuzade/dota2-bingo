@@ -200,8 +200,8 @@ export function createRouter(ctx: Ctx, rt: Realtime, liquipedia: LiquipediaClien
 
   // ---- events ----
 
-  r.get('/event-templates', async (_req, res) => {
-    res.json({ data: await events.listTemplates(pool) });
+  r.get('/event-templates', async (req, res) => {
+    res.json({ data: await events.listTemplates(pool, !!req.session.userId) });
   });
 
   r.post('/rooms/:id/events', async (req, res) => {
@@ -242,9 +242,9 @@ export function createRouter(ctx: Ctx, rt: Realtime, liquipedia: LiquipediaClien
       const result = await hostAction(req, async (roomId, user) => {
         const out = await events.setEventFailed(ctx, roomId, user, eventId, path === 'fail');
         if (!out.changed) return out;
-        if (out.failedAt) rt.emit(roomId, 'event:failed', { eventId, title: out.title, failedAt: out.failedAt });
-        else rt.emit(roomId, 'event:unfailed', { eventId, title: out.title });
-        sendMessages(roomId, out.messages);
+        // Players never learn about failed marks, so only the host's own windows hear this.
+        if (out.failedAt) rt.emitToHost(roomId, 'event:failed', { eventId, title: out.title, failedAt: out.failedAt });
+        else rt.emitToHost(roomId, 'event:unfailed', { eventId, title: out.title });
         return out;
       });
       res.json({ data: { eventId, failedAt: result.failedAt, changed: result.changed } });

@@ -99,6 +99,13 @@ describe('failed events', () => {
     expect((await fail(room.id, first!.id)).data.changed).toBe(false);
     expect((await eventOf(room.id, first!.id))).toMatchObject({ failedAt: marked.data.failedAt, verifiedAt: null });
     expect((await card(players[0]!.agent, room.id)).score).toBe(0);
+    // Only the host sees the mark: players and visitors get the event as still open, and no chat line.
+    for (const viewer of [players[0]!.agent, h.agent()]) {
+      const seen = (await viewer.get<RoomDetailDto>(`/api/rooms/${room.id}`)).data.events.find((e) => e.id === first!.id)!;
+      expect(seen).toMatchObject({ failedAt: null, verifiedAt: null });
+    }
+    const chat = (await h.agent().get<ChatMessageDto[]>(`/api/rooms/${room.id}/messages`)).data;
+    expect(chat.some((m) => /fail/i.test(m.content))).toBe(false);
 
     expect((await unfail(room.id, first!.id)).data).toMatchObject({ changed: true, failedAt: null });
     expect((await eventOf(room.id, first!.id)).failedAt).toBeNull();

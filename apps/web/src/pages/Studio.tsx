@@ -203,7 +203,7 @@ function DraftStudio({ detail }: { detail: RoomDetailDto }) {
   const [dialog, setDialog] = useState<'details' | 'custom' | 'preview' | null>(null);
   const [editing, setEditing] = useState<RoomEventDto | null>(null);
 
-  const templates = useQuery({ queryKey: ['event-templates'], queryFn: () => api.get<EventTemplateDto[]>('/event-templates'), staleTime: Infinity });
+  const templates = useQuery({ queryKey: ['event-templates', 'host'], queryFn: () => api.get<EventTemplateDto[]>('/event-templates'), staleTime: Infinity });
   const myRooms = useQuery({ queryKey: ['rooms', 'mine'], queryFn: () => api.get<RoomDto[]>('/rooms?mine=1') });
 
   const setEvents = (next: RoomEventDto[]) => {

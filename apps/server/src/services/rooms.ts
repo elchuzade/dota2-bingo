@@ -65,10 +65,14 @@ interface EventRow {
   failed_at: Date | null;
 }
 
-export async function listRoomEvents(db: Db, roomId: string, withCardCounts = false): Promise<RoomEventDto[]> {
+/**
+ * A room's events. Game phases, failed marks and card counts are the host's working notes:
+ * everyone else gets them blank.
+ */
+export async function listRoomEvents(db: Db, roomId: string, forHost = false): Promise<RoomEventDto[]> {
   const { rows } = await db.query<EventRow>('SELECT * FROM room_events WHERE room_id = $1 ORDER BY category, title', [roomId]);
   const counts = new Map<string, number>();
-  if (withCardCounts) {
+  if (forHost) {
     const res = await db.query<{ event_id: string; n: number }>(
       `SELECT cell AS event_id, count(*)::int AS n
        FROM bingo_cards c JOIN participants p ON p.id = c.participant_id, jsonb_array_elements_text(c.layout) AS cell
@@ -83,11 +87,11 @@ export async function listRoomEvents(db: Db, roomId: string, withCardCounts = fa
     title: e.title,
     description: e.description,
     category: e.category,
-    phase: e.phase,
+    phase: forHost ? e.phase : null,
     rarity: e.rarity,
     verifiedAt: iso(e.verified_at),
-    failedAt: iso(e.failed_at),
-    ...(withCardCounts ? { cardCount: counts.get(e.id) ?? 0 } : {}),
+    failedAt: forHost ? iso(e.failed_at) : null,
+    ...(forHost ? { cardCount: counts.get(e.id) ?? 0 } : {}),
   }));
 }
 

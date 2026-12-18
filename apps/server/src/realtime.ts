@@ -16,6 +16,7 @@ interface SocketData {
 type Io = Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>;
 
 const roomChannel = (id: string) => `room:${id}`;
+const hostChannel = (id: string) => `host:${id}`;
 const participantChannel = (id: string) => `participant:${id}`;
 
 /**
@@ -56,12 +57,14 @@ export class Realtime {
 
           if (socket.data.roomId && socket.data.roomId !== roomId) {
             await socket.leave(roomChannel(socket.data.roomId));
+            await socket.leave(hostChannel(socket.data.roomId));
             if (socket.data.participantId) await socket.leave(participantChannel(socket.data.participantId));
             this.schedulePresence(socket.data.roomId);
           }
           socket.data.roomId = roomId;
           socket.data.participantId = room.participant_id ?? undefined;
           await socket.join(roomChannel(roomId));
+          if (isHost) await socket.join(hostChannel(roomId));
           if (room.participant_id) await socket.join(participantChannel(room.participant_id));
           this.schedulePresence(roomId);
           reply({ ok: true });
@@ -79,6 +82,11 @@ export class Realtime {
 
   emit<E extends keyof ServerToClientEvents>(roomId: string, event: E, ...args: Parameters<ServerToClientEvents[E]>) {
     this.io.to(roomChannel(roomId)).emit(event, ...args);
+  }
+
+  /** Only the room host's own connections. */
+  emitToHost<E extends keyof ServerToClientEvents>(roomId: string, event: E, ...args: Parameters<ServerToClientEvents[E]>) {
+    this.io.to(hostChannel(roomId)).emit(event, ...args);
   }
 
   emitToParticipant<E extends keyof ServerToClientEvents>(participantId: string, event: E, ...args: Parameters<ServerToClientEvents[E]>) {
