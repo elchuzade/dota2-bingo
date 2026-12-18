@@ -120,7 +120,7 @@ describe('live updates', () => {
   });
 
   it('delivers confirmations to everyone and card updates only to the card owner', async () => {
-    const room = await h.lobby(host, 24);
+    const room = await h.lobby(host, 25);
     const alice = await h.join(room.id, 'Alice');
     const bob = await h.join(room.id, 'Bob');
     const watcher = await connect();
@@ -164,7 +164,7 @@ describe('live updates', () => {
   });
 
   it('sends updates in the order the host made them', async () => {
-    const room = await h.lobby(host, 24);
+    const room = await h.lobby(host, 25);
     await host.post(`/api/rooms/${room.id}/start`);
     const events = await h.events(host, room);
     const watcher = await connect();
@@ -193,7 +193,7 @@ describe('live updates', () => {
 
 describe('reconnection', () => {
   it('recovers the authoritative state after missing events', async () => {
-    const room = await h.lobby(host, 24);
+    const room = await h.lobby(host, 25);
     const p = await h.join(room.id, 'Flaky');
     await host.post(`/api/rooms/${room.id}/start`);
     const s = await connect(p.agent);

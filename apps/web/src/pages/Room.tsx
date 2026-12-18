@@ -1,4 +1,4 @@
-import { joinSchema, type CardDto, type MyCardDto, type RoomDetailDto } from '@dota-bingo/shared';
+import { eventTotal, joinSchema, type CardDto, type MyCardDto, type RoomDetailDto } from '@dota-bingo/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, Shuffle, Users, WifiOff } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
@@ -44,7 +44,7 @@ function JoinForm({ detail }: { detail: RoomDetailDto }) {
         <p className="mt-1 text-muted">
           {live
             ? 'Cards are locked for this match. Join as a spectator to chat and follow the leaderboard.'
-            : 'Pick a name and you get a random card of 24 events. No account needed.'}
+            : 'Pick a name and you get a random card of 25 events. No account needed.'}
         </p>
       </div>
       <div>
@@ -72,7 +72,7 @@ function Stats({ card, status }: { card: CardDto; status: string }) {
   return (
     <div className="panel flex divide-x divide-line/70">
       <Stat label="Score" value={card.score} accent />
-      <Stat label="Events" value={`${card.eventCount}/24`} />
+      <Stat label="Events" value={`${card.eventCount}/${eventTotal(card.layout)}`} />
       <Stat label="Bingos" value={card.bingoCount} accent={card.bingoCount > 0} />
       <Stat label={status === 'FINISHED' ? 'Final rank' : 'Rank'} value={started ? `#${card.rank}` : '—'} />
       {status !== 'FINISHED' && <Stat label="Next bingo" value={started ? away : '—'} />}

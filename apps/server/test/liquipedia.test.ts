@@ -181,7 +181,7 @@ describe('tournament sync and import', () => {
     // Drafts do not count; an open lobby does.
     expect((await h.agent().get<TournamentDto>(`/api/tournaments/${t.slug}`)).data).toMatchObject({ roomCount: 0, liveRoomCount: 0 });
     const templates = (await owner.agent.get<{ id: string }[]>('/api/event-templates')).data;
-    await owner.agent.post(`/api/rooms/${created.data.id}/events`, { templateIds: templates.slice(0, 24).map((x) => x.id) });
+    await owner.agent.post(`/api/rooms/${created.data.id}/events`, { templateIds: templates.slice(0, 25).map((x) => x.id) });
     await owner.agent.post(`/api/rooms/${created.data.id}/open`);
     expect((await h.agent().get<TournamentDto>(`/api/tournaments/${t.slug}`)).data).toMatchObject({ roomCount: 1, liveRoomCount: 1 });
 

@@ -1,11 +1,14 @@
 export const GRID = 5;
 export const CELLS = GRID * GRID;
-export const FREE_INDEX = 12;
 export const CORNERS = [0, 4, 20, 24] as const;
 
 export const POINTS = { event: 10, line: 100, corners: 50, fullCard: 500 } as const;
 
-/** 25 cells, row by row. Event IDs everywhere except the free centre, which is null. */
+/**
+ * 25 cells, row by row, one event ID each: every line needs five confirmed events.
+ * Cards dealt before the centre became a normal square hold null there; a null cell
+ * counts as already filled, so those cards keep scoring as they did.
+ */
 export type CardLayout = (string | null)[];
 
 /** Rows, then columns, then the two diagonals: 12 lines. */
@@ -17,25 +20,26 @@ export const LINES: readonly (readonly number[])[] = [
 ];
 
 /**
- * Picks and places 24 events with a partial Fisher-Yates shuffle.
+ * Picks and places 25 events with a partial Fisher-Yates shuffle.
  * `randomInt(n)` must return a uniform integer in [0, n). The server passes crypto.randomInt.
  */
 export function generateLayout(eventIds: readonly string[], randomInt: (max: number) => number): CardLayout {
   const pool = [...new Set(eventIds)];
-  const needed = CELLS - 1;
+  const needed = CELLS;
   if (pool.length < needed) throw new Error(`A card needs ${needed} unique events, got ${pool.length}`);
   for (let i = 0; i < needed; i++) {
     const j = i + randomInt(pool.length - i);
     [pool[i], pool[j]] = [pool[j]!, pool[i]!];
   }
-  const layout: CardLayout = pool.slice(0, needed);
-  layout.splice(FREE_INDEX, 0, null);
-  return layout;
+  return pool.slice(0, needed);
 }
+
+/** How many events a card holds: 25, or 24 on a card from before the centre became a normal square. */
+export const eventTotal = (layout: CardLayout) => layout.filter((id) => id != null).length;
 
 export interface CardScore {
   score: number;
-  /** Confirmed events on the card. The free centre is not counted. */
+  /** Confirmed events on the card. */
   eventCount: number;
   bingoCount: number;
   /** Indexes into LINES. */
@@ -54,7 +58,7 @@ export function scoreCard(layout: CardLayout, verifiedAt: ReadonlyMap<string, nu
     const id = layout[i];
     return id ? verifiedAt.get(id) : undefined;
   };
-  const done = (i: number) => i === FREE_INDEX || timeOf(i) !== undefined;
+  const done = (i: number) => layout[i] == null || timeOf(i) !== undefined;
 
   const lines: number[] = [];
   const completedAt: number[] = [];
@@ -69,9 +73,9 @@ export function scoreCard(layout: CardLayout, verifiedAt: ReadonlyMap<string, nu
     completedAt.push(Math.max(...line.map((i) => timeOf(i) ?? -Infinity)));
   });
 
-  const eventCount = layout.filter((_, i) => i !== FREE_INDEX && done(i)).length;
+  const eventCount = layout.filter((id, i) => id != null && done(i)).length;
   const corners = CORNERS.every(done);
-  const fullCard = eventCount === CELLS - 1;
+  const fullCard = layout.every((_, i) => done(i));
 
   return {
     score:

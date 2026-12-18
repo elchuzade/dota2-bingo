@@ -1,4 +1,4 @@
-import { FREE_INDEX, GRID, LINES, type CardLayout, type RoomEventDto } from '@dota-bingo/shared';
+import { GRID, LINES, type CardLayout, type RoomEventDto } from '@dota-bingo/shared';
 import { Check } from 'lucide-react';
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Logo } from './Layout';
@@ -56,7 +56,8 @@ export function BingoCard({ layout, events, lines, fresh, freshLines, onSelect, 
             {layout.slice(row * GRID, row * GRID + GRID).map((id, col) => {
               const i = row * GRID + col;
               const event = id ? events.get(id) : undefined;
-              const isFree = i === FREE_INDEX;
+              // Only cards dealt before the centre became a normal square have an empty cell.
+              const isFree = id == null;
               const done = isFree || !!event?.verifiedAt;
               const gold = gilded.has(i);
               const order = freshGilded.get(i);

@@ -276,7 +276,7 @@ function DraftStudio({ detail }: { detail: RoomDetailDto }) {
           </div>
           <p className={cx('mb-3 rounded border px-3 py-2 text-[14px]', enough ? 'border-line text-muted' : 'border-gold/40 bg-gold/10 text-[#e6cf9c]')}>
             {enough
-              ? `Ready. Each card draws 24 of these ${events.length} events at random. More events mean more varied cards.`
+              ? `Ready. Each card draws 25 of these ${events.length} events at random. More events mean more varied cards.`
               : `Add ${plural(MIN_EVENTS - events.length, 'more event')}: a card needs ${MIN_EVENTS}.`}
           </p>
           {others.length > 0 && events.length < MAX_EVENTS && (

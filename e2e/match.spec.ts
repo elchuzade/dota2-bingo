@@ -2,7 +2,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 
 const HEADERS = { 'x-dota-bingo': '1' };
 
-/** Titles of the 25 squares, in order. The free centre is "Free square". */
+/** Titles of the 25 squares, in order. */
 async function squares(page: Page): Promise<string[]> {
   const labels = await page.getByRole('gridcell').evaluateAll((cells) => cells.map((c) => c.getAttribute('aria-label') ?? ''));
   return labels.map((l) => l.replace(/, (not )?confirmed.*$/, ''));
@@ -69,7 +69,6 @@ test('a full match: host sets up, three guests play, results are public', async 
 
   // 6. Cards are random, restorable and can be reshuffled.
   const first = await squares(alice);
-  expect(first[12]).toBe('Free square');
   expect(new Set(first).size).toBe(25);
   expect(await squares(bob)).not.toEqual(first);
   await alice.reload();

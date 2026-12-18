@@ -1,4 +1,4 @@
-import { FREE_INDEX, generateLayout, scoreCard, type EventTemplateDto, type PublicCardDto, type RoomDto, type TournamentDto } from '@dota-bingo/shared';
+import { eventTotal, generateLayout, MIN_EVENTS, scoreCard, type EventTemplateDto, type PublicCardDto, type RoomDto, type TournamentDto } from '@dota-bingo/shared';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, ExternalLink, MapPin, ShieldCheck, Shuffle, Trophy } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -24,7 +24,7 @@ function SampleCard() {
   const [selected, setSelected] = useState<EventInfo | null>(null);
 
   const layout = useMemo(
-    () => (templates && templates.length >= 24 ? generateLayout(templates.map((t) => t.id), (n) => Math.floor(Math.random() * n)) : null),
+    () => (templates && templates.length >= MIN_EVENTS ? generateLayout(templates.map((t) => t.id), (n) => Math.floor(Math.random() * n)) : null),
     // A new seed deals a new card.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [templates, seed],
@@ -64,7 +64,7 @@ function SampleCard() {
 }
 
 const STEPS = [
-  ['Create a room', 'A host picks the match and builds a pool of 24 to 100 events, from the library or their own.'],
+  ['Create a room', 'A host picks the match and builds a pool of 25 to 100 events, from the library or their own.'],
   ['Everyone gets a card', 'Viewers open the link, pick a name and get a random 5 × 5 card. Reshuffle until the match starts.'],
   ['Watch and win', 'The host confirms events live. Cards fill in for everyone, lines score, and the leaderboard moves.'],
 ];
@@ -308,12 +308,12 @@ export function CardPage() {
             {row('Total score', card.score)}
             {row('Bingo lines', card.bingoCount)}
             {row(final ? 'Final rank' : 'Current rank', `#${card.rank} of ${card.totalPlayers}`)}
-            {row('Events on this card confirmed', `${card.eventCount} of 24`)}
+            {row('Events on this card confirmed', `${card.eventCount} of ${eventTotal(card.layout)}`)}
             {row('Events confirmed in the match', `${confirmed} of ${q.data.events.length}`)}
             {card.corners && row('Four corners bonus', '+50')}
             {card.fullCard && row('Full card bonus', '+500')}
           </dl>
-          {card.layout[FREE_INDEX] === null && final && (
+          {final && (
             <div className="mt-6"><ShareBar card={card} room={room} events={q.data.events} displayName={displayName} /></div>
           )}
           <p className="mt-6 text-[13px] text-muted">

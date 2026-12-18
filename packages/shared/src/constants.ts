@@ -16,7 +16,8 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   community: 'Community',
 };
 
-export const MIN_EVENTS = 24;
+/** One event per square: a card needs 25. */
+export const MIN_EVENTS = 25;
 export const MAX_EVENTS = 100;
 export const CHAT_MAX_LENGTH = 250;
 export const QUICK_REACTIONS = ['GG', '322', '?', 'BINGO!', 'EZ'] as const;

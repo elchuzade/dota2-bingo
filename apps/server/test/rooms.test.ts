@@ -93,8 +93,8 @@ describe('event pool', () => {
 });
 
 describe('state transitions', () => {
-  it('needs 24 events to open the lobby', async () => {
-    const room = await h.room(host, 23);
+  it('needs 25 events to open the lobby', async () => {
+    const room = await h.room(host, 24);
     const res = await host.post(`/api/rooms/${room.id}/open`);
     expect(res.status).toBe(409);
     expect(res.error?.code).toBe('not_enough_events');

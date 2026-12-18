@@ -16,9 +16,9 @@ const verify = (roomId: string, eventId: string) => host.post<{ affectedCards: n
 const unverify = (roomId: string, eventId: string) => host.post<{ affectedCards: number; changed: boolean }>(`/api/rooms/${roomId}/events/${eventId}/unverify`);
 const lineEvents = (c: CardDto, line: number) => LINES[line]!.map((i) => c.layout[i]).filter((x): x is string => !!x);
 
-/** A live room with a 24-event pool, so every card holds every event (in different places). */
+/** A live room with a 25-event pool, so every card holds every event (in different places). */
 async function liveRoom(names: string[]) {
-  const room = await h.lobby(host, 24);
+  const room = await h.lobby(host, 25);
   const players = await Promise.all(names.map((n) => h.join(room.id, n)));
   await host.post(`/api/rooms/${room.id}/start`);
   return { room, players };
@@ -122,17 +122,17 @@ describe('bingo, corrections and ranking', () => {
     expect(await card(p.agent, room.id)).toMatchObject({ score: 4 * POINTS.event + POINTS.corners, corners: true, bingoCount: 0 });
 
     for (const id of layout) if (id && !corners.includes(id)) await verify(room.id, id);
-    expect(await card(p.agent, room.id)).toMatchObject({ score: 1990, bingoCount: 12, fullCard: true, eventCount: 24, distance: 0 });
+    expect(await card(p.agent, room.id)).toMatchObject({ score: 2000, bingoCount: 12, fullCard: true, eventCount: 25, distance: 0 });
 
     await unverify(room.id, corners[0]!);
-    // Without the top-left corner: 23 events, and row 0, column 0 and one diagonal are gone.
-    expect(await card(p.agent, room.id)).toMatchObject({ score: 23 * 10 + 9 * 100, bingoCount: 9, corners: false, fullCard: false });
+    // Without the top-left corner: 24 events, and row 0, column 0 and one diagonal are gone.
+    expect(await card(p.agent, room.id)).toMatchObject({ score: 24 * 10 + 9 * 100, bingoCount: 9, corners: false, fullCard: false });
     await verify(room.id, corners[0]!);
-    expect((await card(p.agent, room.id)).score).toBe(1990);
+    expect((await card(p.agent, room.id)).score).toBe(2000);
   });
 
   it('breaks score ties by the earliest currently valid first bingo, else shares the rank', async () => {
-    const room = await h.lobby(host, 24);
+    const room = await h.lobby(host, 25);
     const [early, late] = await Promise.all(['Early', 'Late'].map((n) => h.join(room.id, n)));
     await host.post(`/api/rooms/${room.id}/start`);
     expect((await board(room.id)).entries.map((e) => e.rank)).toEqual([1, 1]); // tied at zero
@@ -170,7 +170,7 @@ describe('bingo, corrections and ranking', () => {
   });
 
   it('orders equal scores by first-bingo time and puts players without bingo last', async () => {
-    const room = await h.lobby(host, 24);
+    const room = await h.lobby(host, 25);
     const players = await Promise.all(['T1', 'T2', 'T3', 'T4'].map((n) => h.join(room.id, n)));
     await host.post(`/api/rooms/${room.id}/start`);
     const t = (minutes: number) => new Date(Date.UTC(2026, 0, 1, 12, minutes));
@@ -185,7 +185,7 @@ describe('bingo, corrections and ranking', () => {
   });
 
   it('shows the top 10 plus totals, and each player their own position', async () => {
-    const room = await h.lobby(host, 24);
+    const room = await h.lobby(host, 25);
     const players = await Promise.all(Array.from({ length: 13 }, (_, i) => h.join(room.id, `Player${String(i).padStart(2, '0')}`)));
     await host.post(`/api/rooms/${room.id}/start`);
     for (let i = 0; i < players.length; i++) {

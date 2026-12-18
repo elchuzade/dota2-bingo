@@ -1,4 +1,4 @@
-import { FREE_INDEX, type LeaderboardDto, type MyCardDto, type PublicCardDto, type RoomDetailDto, type RoomDto } from '@dota-bingo/shared';
+import { type LeaderboardDto, type MyCardDto, type PublicCardDto, type RoomDetailDto, type RoomDto } from '@dota-bingo/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startHarness, type Agent, type Harness } from './helpers';
 
@@ -13,15 +13,14 @@ afterAll(() => h.stop());
 const cardRow = async (publicId: string) => (await h.pool.query('SELECT * FROM bingo_cards WHERE public_id = $1', [publicId])).rows[0];
 
 describe('joining and cards', () => {
-  it('deals a server-generated card of 24 unique pool events around a free centre', async () => {
+  it('deals a server-generated card of 25 unique pool events, the centre included', async () => {
     const room = await h.lobby(host, 40);
     const pool = new Set((await h.events(host, room)).map((e) => e.id));
     const { mine } = await h.join(room.id, 'InvokerMain');
     const layout = mine.card!.layout;
     expect(layout).toHaveLength(25);
-    expect(layout[FREE_INDEX]).toBeNull();
     const events = layout.filter((x): x is string => x !== null);
-    expect(new Set(events).size).toBe(24);
+    expect(new Set(events).size).toBe(25);
     expect(events.every((id) => pool.has(id))).toBe(true);
     expect(mine.card).toMatchObject({ score: 0, bingoCount: 0, version: 1, lockedAt: null });
     expect((await cardRow(mine.card!.publicId)).layout).toEqual(layout); // persisted
@@ -82,7 +81,7 @@ describe('joining and cards', () => {
     for (let i = 0; i < 5; i++) {
       last = (await agent.post<MyCardDto>(`/api/rooms/${room.id}/my-card/reshuffle`)).data.card!;
       layouts.add(last.layout.join());
-      expect(new Set(last.layout.filter(Boolean)).size).toBe(24);
+      expect(new Set(last.layout.filter(Boolean)).size).toBe(25);
     }
     expect(layouts.size).toBe(6);
     expect(last.version).toBe(6);
